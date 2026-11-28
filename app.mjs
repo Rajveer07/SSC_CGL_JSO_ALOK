@@ -1,11 +1,14 @@
+import {createNotes} from "./notes.mjs";
+import {contributionURL, supporterURL} from "./community.mjs";
 import {isPractisable, selectQuestions, scoreSession} from "./practice.mjs";
 
 const nav = [
   ["Workspace", [["overview","Overview","◫"],["chapters","Chapter Intelligence","▥"],["topics","Micro-topic Intelligence","⊞"],["years","Year-wise Analysis","▦"],["pareto","Pareto Analysis","◔"]]],
   ["Reference", [["formulas","Formula Handbook","ƒ"],["patterns","Pattern Bank","◇"],["explorer","PYQ Explorer","⌕"]]],
-  ["Preparation", [["practice","Practice Arena","◎"],["roadmap","Study Roadmap","≡"]]],
+  ["Preparation", [["notes","Study Notes","▤"],["practice","Practice Arena","◎"],["roadmap","Study Roadmap","≡"]]],
 ];
 const labels = Object.fromEntries(nav.flatMap(([, links]) => links.map(([id, name]) => [id, name])));
+labels.support = "Support";
 const main = document.querySelector("main");
 const shell = document.querySelector(".shell");
 const sidebar = document.querySelector("#sidebar");
@@ -79,6 +82,7 @@ function updateMathScrollFocus() {
   }
 }
 window.addEventListener("resize", updateMathScrollFocus);
+main.addEventListener("toggle", updateMathScrollFocus, true);
 async function typeset() {
   if (!main.querySelector("[data-tex]")) return;
   if (!katexReady) {
@@ -90,9 +94,19 @@ async function typeset() {
     ]).then(() => window.katex, () => null);
   }
   const katex = await katexReady;
-  if (!katex) return;
+  if (!katex) {
+    for (const el of main.querySelectorAll("[data-note-math]")) el.textContent = "Equation unavailable";
+    return;
+  }
   for (const el of main.querySelectorAll("[data-tex]:not([data-rendered])")) {
-    katex.render(el.dataset.tex, el, {throwOnError:false, trust:false, output:"htmlAndMathml"});
+    const noteMath = el.hasAttribute("data-note-math");
+    try {
+      katex.render(el.dataset.tex, el, {displayMode:el.hasAttribute("data-display"),
+        throwOnError:noteMath, trust:false, output:"htmlAndMathml"});
+    } catch (error) {
+      if (!(error instanceof katex.ParseError)) throw error;
+      el.textContent = "Equation needs review";
+    }
     el.dataset.rendered = "";
   }
   updateMathScrollFocus();
@@ -466,7 +480,11 @@ function renderRoadmap() {
     panel("Plan your practice","Use published topic evidence and reference links.",
       '<p><a href="#formulas">Review essential formulas and assumptions</a></p><p><a href="#patterns">Compare repeated question models</a></p><p><a href="#practice">Configure a practice session</a></p>')+'</div>';
 }
-const renderers={overview:renderOverview,chapters:renderChapters,topics:renderTopics,years:renderYears,
+const supportButton = supporterURL ? '<a class="button secondary" href="' + esc(supporterURL) + '">Buy Me a Coffee</a>' : "";
+const contribute = '<a href="' + esc(contributionURL) + '">Contribute</a>';
+document.querySelector("#community-links").innerHTML = contribute + (supportButton ? " " + supportButton : "");
+const renderers={support:()=>head("Support JSO Intelligence","The site is free and donations are completely voluntary.") +
+    (supportButton || '<p class="muted">The Buy Me a Coffee link is disabled until a supporter profile is supplied.</p>'),overview:renderOverview,chapters:renderChapters,topics:renderTopics,years:renderYears,
   pareto:renderPareto,formulas:renderFormulas,patterns:renderPatterns,explorer:renderExplorer,
   practice:renderPractice,roadmap:renderRoadmap};
 function toggleMenu(open) {
@@ -501,7 +519,9 @@ function route(focus=false){
   document.title=page==="overview"?"SSC CGL JSO Statistics · JSO Intelligence":labels[page]+" · JSO Intelligence";
   document.querySelector("#navigation").innerHTML=nav.map(([group,links])=>'<div class="nav-heading">'+esc(group)+'</div>'+
     links.map(([id,label,icon])=>'<a href="#'+id+'" class="nav-link"'+(page===id?' aria-current="page"':"")+ 
-      '><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+esc(label)+'</a>').join("")).join("");
+      '><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+esc(label)+'</a>').join("")).join("") +
+    '<div class="nav-heading">Community</div><a class="nav-link" href="' + esc(contributionURL) + '">Contribute</a>' +
+    (supportButton ? '<div class="nav-support">' + supportButton + '</div>' : '');
   toggleMenu(false);
   const html=renderers[page](new URLSearchParams(query));
   if(typeof html==="string") main.innerHTML=html;
@@ -516,6 +536,7 @@ try {
   chapters=Object.fromEntries(data.taxonomy.chapters.map(c=>[c.chapter_id,c.name]));
   topics=Object.fromEntries(data.taxonomy.chapters.flatMap(c=>c.topics.map(t=>[t.topic_id,{...t,chapter_id:c.chapter_id}])));
   rowsByID=Object.fromEntries(data.questions.map(r=>[r.question_id,r]));
+  renderers.notes = createNotes({main,data,storage,key:progressPrefix + ":notes",esc,href,head,panel,table,refs,typeset});
   route();
 } catch(error) {
   console.error(error);
