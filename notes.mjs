@@ -5,7 +5,7 @@ const blockLabels = {
   example:"Solved example", observation:"Important observation", gap:"Source gap",
 };
 
-export function createNotes({main, data, storage, key, esc, href, head, panel, table, refs, typeset}) {
+export function createNotes({main, data, esc, href, head, panel, table, refs, typeset, math}) {
   const manifest = data.notes;
   const cache = new Map();
   let active;
@@ -47,19 +47,19 @@ export function createNotes({main, data, storage, key, esc, href, head, panel, t
       '<p>' + refs([...questionIDs], 6) + '</p>' +
       list("Concepts by frequency", concepts.map(t => '<a href="' + href("explorer", {topic:t.key,status:"reviewed"}) +
         '">' + esc(t.label) + '</a> · ' + t.count)) +
-      list("Related formulas", data.formulas.filter(related).map(f => prose(f.label || f.key))) +
+      list("Related formulas", data.formulas.filter(related).map(f => math(f.label || f.key))) +
       list("Repeated question models", data.patterns.filter(related).map(p =>
         esc(p.model || p.category.replaceAll("_", " ")) + ' · ' + refs(p.question_ids))) + '</details>';
   }
 
   function index(message = "") {
-    const status = {complete:"Published", pending:"Pending", blocked:"Blocked"};
+    const status = {complete:"Available", pending:"Pending", blocked:"Blocked"};
     const sourceIssues = manifest.source_issues.map(issue => '<p>' + esc(issue) + '</p>').join("");
     return head("Study Notes", "Browse chapters in source order.") +
       (message ? '<p class="callout">' + esc(message) + '</p>' : '') +
-      (manifest.chapters.length ? table(["Chapter", "Source pages", "Status", "Last updated"], manifest.chapters.map(c => [
+      (manifest.chapters.length ? table(["Chapter", "PDF viewer pages", "Local edition", "Last updated"], manifest.chapters.map(c => [
         c.status === "complete" ? '<a href="' + chapterURL(c.id) + '">' + esc(c.title) + '</a>' : esc(c.title),
-        esc(c.source_pages.join("–")), status[c.status], esc(c.last_updated),
+        esc(c.viewer_pages.join("–")), status[c.status], esc(c.last_updated),
       ])) : panel("Chapter index pending", "", "")) +
       (sourceIssues ? panel("Source pagination and scan gaps", "", sourceIssues) : "");
   }
@@ -78,56 +78,27 @@ export function createNotes({main, data, storage, key, esc, href, head, panel, t
     const topicURL = id => href("notes", {chapter:chapter.id,topic:id});
     const chapterLink = (item, label) => item ?
       '<a href="' + chapterURL(item.id) + '">' + label + ' · ' + esc(item.title) + '</a>' : '';
-    const savedKey = key + ":" + chapter.id;
-    const saved = storage.read(savedKey, {read:[],bookmarks:[]});
-    const read = new Set(saved.read);
-    const bookmarks = new Set(saved.bookmarks);
     const topicLinks = items => items.map(t => '<li><a href="' + topicURL(t.id) + '">' + esc(t.title) + '</a></li>').join("");
     main.innerHTML = '<div class="notes-reader"><p><a href="#notes">All chapters</a></p>' +
-      head(chapter.title, manifest.source + ' · pp. ' + chapter.source_pages.join("–")) +
+      head(chapter.title, manifest.source + ' · PDF viewer pp. ' + chapter.viewer_pages.join("–")) +
       '<p class="small muted">' + esc(content.attribution) + '</p>' +
       '<div class="notes-layout"><aside class="notes-toc panel"><nav aria-label="Chapter contents"><h2>Contents</h2>' +
       '<label class="notes-search">Find a topic<input type="search" placeholder="Topic name"></label>' +
       '<p class="small muted" data-no-topics hidden>No matching topics.</p><ol data-topics>' + topicLinks(content.topics) + '</ol></nav>' +
-      '<label>Reading progress <progress max="' + content.topics.length + '"></progress></label>' +
-      '<p class="small" data-progress role="status"></p><div data-bookmarks></div></aside><article>' +
+      '</aside><article>' +
       content.topics.map(t => '<section class="panel note-topic" id="note-' + esc(t.id) + '" tabindex="-1">' +
-        '<h2>' + esc(t.title) + '</h2>' + blocks(t.blocks) + evidence(t.pyq_topic_ids) +
-        '<div class="note-actions"><button class="button secondary" type="button" data-read="' + esc(t.id) + '">Mark as read</button>' +
-        '<button class="button secondary" type="button" data-bookmark="' + esc(t.id) + '">Bookmark</button></div></section>').join("") +
+        '<h2>' + esc(t.title) + '</h2>' + (t.source_ref ? '<p class="muted small">' + esc(t.source_ref) + '</p>' : '') +
+        blocks(t.blocks) + evidence(t.pyq_topic_ids) + '</section>').join("") +
       '<nav class="pagination" aria-label="Adjacent chapters">' + chapterLink(published[position-1], "Previous") +
       chapterLink(published[position+1], "Next") + '</nav></article></div></div>';
     const root = main.firstElementChild;
-    function update() {
-      const count = content.topics.filter(t => read.has(t.id)).length;
-      root.querySelector("progress").value = count;
-      root.querySelector("[data-progress]").textContent = count + " of " + content.topics.length + " topics read";
-      for (const button of root.querySelectorAll("[data-read], [data-bookmark]")) {
-        const isRead = Boolean(button.dataset.read);
-        button.setAttribute("aria-pressed", String(isRead ? read.has(button.dataset.read) : bookmarks.has(button.dataset.bookmark)));
-      }
-      const savedTopics = content.topics.filter(t => bookmarks.has(t.id));
-      root.querySelector("[data-bookmarks]").innerHTML = savedTopics.length ? '<h3>Bookmarks</h3><ul>' +
-        topicLinks(savedTopics) + '</ul>' : '';
-    }
     root.querySelector("input").addEventListener("input", event => {
       const query = event.target.value.trim().toLowerCase();
       const items = [...root.querySelectorAll("[data-topics] li")];
       items.forEach(item => {item.hidden = !item.textContent.toLowerCase().includes(query);});
       root.querySelector("[data-no-topics]").hidden = items.some(item => !item.hidden);
     });
-    root.addEventListener("click", event => {
-      const {read:id, bookmark} = event.target.dataset;
-      if (!id && !bookmark) return;
-      const list = id ? read : bookmarks;
-      const value = id || bookmark;
-      if (list.has(value)) list.delete(value);
-      else list.add(value);
-      storage.write(savedKey, {read:[...read],bookmarks:[...bookmarks]});
-      update();
-    });
-    active = {chapter,root};
-    update();
+    active = {chapter,root,content};
     mountCharts(root);
   }
 
@@ -135,8 +106,11 @@ export function createNotes({main, data, storage, key, esc, href, head, panel, t
     const id = params.get("chapter"), topic = params.get("topic");
     const chapter = manifest.chapters.find(c => c.id === id && c.status === "complete");
     if (!chapter) return index(id ? "This chapter is awaiting publication." : "");
+    const mappedTopic = content => topic || content.topics.find(t =>
+      t.pyq_topic_ids?.includes(params.get("mapping")))?.id;
     if (active?.chapter === chapter && main.contains(active.root)) {
-      if (topic) requestAnimationFrame(() => jump(topic));
+      const target = mappedTopic(active.content);
+      if (target) requestAnimationFrame(() => jump(target));
       return;
     }
     main.innerHTML = '<p class="panel" role="status">Loading chapter…</p>';
@@ -153,9 +127,10 @@ export function createNotes({main, data, storage, key, esc, href, head, panel, t
     cache.get(id).then(async content => {
       if (location.hash !== route) return;
       show(chapter, content);
-      if (topic) jump(topic);
+      const target = mappedTopic(content);
+      if (target) jump(target);
       await typeset();
-      if (location.hash === route && topic) jump(topic);
+      if (location.hash === route && target) jump(target);
     }).catch(error => {
       if (location.hash !== route) return;
       console.error(error);

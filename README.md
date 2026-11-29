@@ -8,26 +8,21 @@ JSO Intelligence is a free, community-driven study website for SSC CGL Junior St
 
 - Chapter and micro-topic intelligence, year-wise coverage, and Pareto analysis
 - Formula Handbook, Pattern Bank, PYQ Explorer, and Study Roadmap
-- Practice Arena with local study profiles and wrong-question revision
-- Study Notes reader with chapter navigation, topic search, bookmarks, reading progress, and printable notes
+- Searchable, printable English study notes with chapter navigation and interactive statistical figures
+- Data-quality disclosures and light and dark reading modes
 
-The analytics distinguish reviewed records from provisional records and label partial paper coverage. The current public build includes 600 PYQ references and zero questions cleared for scored practice.
+The current snapshot indexes 600 references. Frequency and weightage calculations use 250 reviewed records. The dashboard identifies partial papers and the denominators behind each percentage.
 
-## Study Notes status and roadmap
+## Study Notes status
 
-All nine chapters of Focus Education World’s *A Magic Book for Statistics* are indexed. Chapter 1 is available in the local build as original English study notes with illustrative examples and charts. Chapters 2–9 are pending. The replacement scan skips outer pages 2–6 and has unreadable images on outer pages 128 and 195. The Study Notes index uses the outer page labels shown in the PDF.
-
-- Add one selected chapter at a time. Use source material when redistribution permission is documented, and write original explanations and worked examples otherwise.
-- Expand PYQ review and topic mappings as evidence becomes available.
+Chapters 1–3 are available on the website. Chapters 2 and 3 have completed editorial and mathematical review. Chapter 4 is saved locally as an authored draft awaiting review and is excluded from publication. Chapters 5–9 remain pending. The [Study Notes index](https://rajveer07.github.io/SSC_CGL_JSO_ALOK/#notes) lists source viewer page ranges and chapter availability. PDF viewer pages 123 and 190 are unreadable.
 
 ## Local preview
 
 From the source checkout, with the existing private `data/` directory available:
 
 ```sh
-python3 -B scripts/analyse.py
 python3 -B site/build.py
-node --test site/test-practice.mjs
 python3 -m http.server 8000 --directory site/dist
 ```
 
@@ -38,10 +33,10 @@ Open [Study Notes on localhost](http://localhost:8000/#notes). To preview the ch
 Build and test in the source checkout, then refresh the publication folder.
 
 ```sh
-cp site/dist/* github-pages/
+python3 -B site/build.py --out github-pages
 ```
 
-Copy the reviewed files from `github-pages/` into the root of your separate **Rajveer07/SSC_CGL_JSO_ALOK** public checkout. Keep its `.nojekyll`. If a chapter was withdrawn, explicitly remove its old `notes-<id>.json` from the publication folder and the public checkout. Copy `README.md`, `CONTRIBUTING.md` and `.github/ISSUE_TEMPLATE/` to the public checkout separately. Keep the source PDF, private dataset, permission records and source Git history in the source checkout.
+Copy the reviewed files from `github-pages/` into the root of your separate **Rajveer07/SSC_CGL_JSO_ALOK** public checkout. Include the `katex/` asset directory. Keep its `.nojekyll` and remove the retired `practice.mjs` from the public checkout. If a chapter was withdrawn, explicitly remove its old `notes-<id>.json` from the publication folder and the public checkout. Copy `README.md`, `CONTRIBUTING.md` and `.github/ISSUE_TEMPLATE/` to the public checkout separately. Keep the source PDF, private dataset, permission records and source Git history in the source checkout.
 
 Review the public changes with `git status --short` and `git diff`, then stage and commit the reviewed files. Push to the public repository's `main` branch when ready. Keep **Settings → Pages → Deploy from a branch → main → /(root)** to preserve the existing URL.
 
