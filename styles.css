@@ -194,3 +194,39 @@ summary{overflow-wrap:anywhere}
 @media print {
   .course-section > h2, .course-section h3, .course-section h4 { break-after: avoid; }
 }
+
+/* Academic chapter reader: neutral pages, clear hierarchy and compact exercises. */
+.notes-reader{--bg:#faf9f6;--card:#fff;--ink:#20201e;--muted:#62625e;--line:#deded8;--accent:#365a56;--soft:#f6f6f3;--bar:#71827d;color:var(--ink);font-family:"STIX Two Text",Georgia,serif;font-size:1.04rem;line-height:1.65}
+:root[data-theme=dark] .notes-reader{--bg:#1b1c1b;--card:#222422;--ink:#eeefec;--muted:#afb3ad;--line:#444944;--accent:#b6d4c8;--soft:#292c29;--bar:#94aaa0}
+.notes-reader .note-topic{border:0;border-radius:0;border-top:1px solid var(--line);background:var(--card);padding:1.5rem clamp(1rem,3vw,2rem);margin:0;line-height:1.68}
+.notes-reader .course-section>.note-topic:first-of-type{border-top:0}
+.notes-reader .course-section{max-width:56rem;margin-bottom:2.5rem}
+.notes-reader .course-section>h2{padding-bottom:.65rem;border-bottom:1px solid var(--line);letter-spacing:-.015em}
+.notes-reader .note-topic>h3{margin:0 0 1.15rem;font-size:1.48rem;line-height:1.25}
+.notes-reader p{margin:0 0 .9rem}
+.notes-reader .note-block{background:none;border:0;border-radius:0;margin:1.3rem 0;padding:0;min-width:0}
+.notes-reader .note-block>h4{font-family:"STIX Two Text",Georgia,serif;font-size:1.08rem;line-height:1.35;margin:0 0 .45rem}
+.notes-reader .note-example{border-left:2px solid var(--line);padding-left:1rem;margin-block:1.5rem}
+.notes-reader .note-exercise{border-top:1px solid var(--line);padding:1.1rem 0 .25rem;margin:0}
+.notes-reader .note-exercise>h4{font-size:1.06rem;margin-bottom:.55rem}
+.notes-reader .note-exercise .note-solution{margin:.75rem 0 0;padding:.1rem 0;border:0}
+.notes-reader .note-solution>summary{font-family:"Source Sans 3",system-ui,sans-serif;font-size:.88rem;font-weight:600;color:var(--accent);width:max-content;max-width:100%;padding:.25rem 0;list-style:none}
+.notes-reader .note-solution>summary::-webkit-details-marker{display:none}
+.notes-reader .note-solution>summary::after{content:'  +';font-weight:400}
+.notes-reader .note-solution[open]>summary::after{content:'  −'}
+.notes-reader .solution-body{padding:.65rem 0 .2rem;border-top:1px solid var(--line);margin-top:.35rem}
+.notes-reader .solution-label{font-weight:700;font-size:.93rem;margin-bottom:.4rem}
+.notes-reader .note-block ol{padding-left:1.35rem;margin:.4rem 0 .8rem}
+.notes-reader .note-block li{padding-left:.18rem;margin-bottom:.45rem}
+.notes-reader [data-note-math]:not([data-display]){display:inline;overflow:visible;vertical-align:baseline;white-space:normal;font-size:1em}
+.notes-reader [data-note-math]:not([data-display]) .katex{font-size:1em;line-height:1}
+.notes-reader [data-display]{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;min-height:0;margin:1.05rem 0;padding:.2rem .1rem;text-align:left}
+.notes-reader [data-display] .katex-display{margin:0;min-width:max-content;width:max-content;text-align:left}
+.notes-reader .table-wrap{margin:.8rem 0 1rem;border-radius:0}
+.notes-reader th{background:var(--soft)}
+.notes-reader td,.notes-reader th{padding:.55rem .7rem;line-height:1.45}
+.notes-reader figure{background:none}
+.notes-reader .notes-toc{font-family:"Source Sans 3",system-ui,sans-serif;font-size:.9rem;border-color:var(--line);background:var(--card)}
+.notes-reader .note-evidence{border-color:var(--line)}
+@media(max-width:760px){.notes-reader{font-size:1rem}.notes-reader .note-topic{padding:1.15rem .8rem}.notes-reader .note-example{padding-left:.7rem}}
+@media print{.notes-reader{--card:#fff;--ink:#000;--muted:#333;--line:#bbb;--accent:#000;color:#000}.notes-reader .note-topic{padding:0;border:0;break-inside:auto}.notes-reader .note-exercise{break-inside:avoid}.notes-reader .note-solution:not([open]){display:none}.notes-reader .note-solution[open]>summary{display:none}.notes-reader .solution-body{border:0;padding:0}.notes-reader [data-display]{overflow:visible}}

@@ -2,7 +2,7 @@ import {mountCharts} from "./notes-charts.mjs";
 
 const blockLabels = {
   definition:"Definition", theorem:"Theorem", formula:"Formula", derivation:"Derivation",
-  example:"Solved example", observation:"Important observation", gap:"Source gap",
+  example:"Example", observation:"Important observation", gap:"Source gap",
 };
 
 export function createNotes({main, data, esc, href, head, panel, table, refs, typeset, math}) {
@@ -11,7 +11,7 @@ export function createNotes({main, data, esc, href, head, panel, table, refs, ty
   let active;
   const chapterURL = id => href("notes", {chapter:id});
   const equation = (tex, display = false) => '<span data-note-math data-tex="' + esc(tex) + '"' +
-    (display ? ' data-display' : '') + '><span class="math-placeholder">Loading equation…</span></span>';
+    (display ? ' data-display' : '') + '></span>';
   const prose = value => value.split(/(\\\([\s\S]*?\\\))/).map(part =>
     part.startsWith("\\(") && part.endsWith("\\)") ? equation(part.slice(2,-2)) : esc(part)).join("");
 
@@ -21,15 +21,15 @@ export function createNotes({main, data, esc, href, head, panel, table, refs, ty
         case "text": return '<p>' + prose(block.text) + '</p>';
         case "equation": return equation(block.tex, true);
         case "steps": return '<ol>' + block.items.map(step => '<li>' + blocks(step, level) + '</li>').join("") + '</ol>';
-        case "solution": return '<details class="note-solution"><summary>Answer and step-by-step solution</summary>' + blocks(block.blocks, level) + '</details>';
+        case "solution": return '<details class="note-solution"><summary>View solution</summary><div class="solution-body"><p class="solution-label">Solution</p>' + blocks(block.blocks, level) + '</div></details>';
         case "pyq-linkage": return linkage(block.pyq_topic_ids);
         case "references": return '<p>' + refs(block.question_ids, 6) + '</p>';
         case "table": return table(block.headers, block.rows.map(row => row.map(prose)));
         case "chart": return '<figure data-note-chart="' + esc(JSON.stringify(block)) + '"><figcaption>' +
-          esc(block.caption) + ' <span class="muted">(' + (block.origin === "source" ?
+          prose(block.caption) + ' <span class="muted">(' + (block.origin === "source" ?
             'Source example, p. ' + esc(block.page) : 'Illustrative data') + ')</span></figcaption></figure>';
-        default: return '<section class="note-block' + (block.type === "gap" ? ' callout' : '') + '"><h' + level + '>' +
-          esc(block.title || blockLabels[block.type]) + '</h' + level + '>' + blocks(block.blocks, level) + '</section>';
+        default: return '<section class="note-block note-' + esc(block.type) + (block.type === "gap" ? ' callout' : '') + '"><h' + level + '>' +
+          prose(block.title || blockLabels[block.type]) + '</h' + level + '>' + blocks(block.blocks, level) + '</section>';
       }
     }).join("");
   }
@@ -107,7 +107,7 @@ export function createNotes({main, data, esc, href, head, panel, table, refs, ty
     const course = Array.isArray(content.sections);
     const topicLinks = items => items.map(t => '<li><a href="' + topicURL(t.id) + '">' + esc(t.title) + '</a></li>').join("");
     const topicHTML = t => '<section class="panel note-topic" id="note-' + esc(t.id) + '" tabindex="-1">' +
-      '<h' + (course ? '3' : '2') + '>' + esc(t.title) + '</h' + (course ? '3' : '2') + '>' +
+      '<h' + (course ? '3' : '2') + '>' + prose(t.title) + '</h' + (course ? '3' : '2') + '>' +
       (!course && t.source_ref ? '<p class="muted small">' + esc(t.source_ref) + '</p>' : '') +
       blocks(t.blocks, course ? 4 : 3) + (course ? '' : evidence(t.pyq_topic_ids)) + '</section>';
     const article = course ? content.sections.map(section => '<section class="course-section" id="note-' + esc(section.id) + '" tabindex="-1">' +
