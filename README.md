@@ -15,7 +15,7 @@ The current snapshot indexes 600 references. Frequency and weightage calculation
 
 ## Study Notes status
 
-Chapters 1–4 are available on the website. Chapters 2–4 have completed editorial and mathematical review. Chapters 5–9 remain pending. The [Study Notes index](https://rajveer07.github.io/SSC_CGL_JSO_ALOK/#notes) lists source viewer page ranges and chapter availability. PDF viewer pages 123 and 190 are unreadable.
+Chapters 1–5 are available on the website and have completed editorial and mathematical review. Chapters 6–9 remain pending. The [Study Notes index](https://rajveer07.github.io/SSC_CGL_JSO_ALOK/#notes) lists source viewer page ranges and chapter availability. PDF viewer pages 123 and 190 are unreadable.
 
 ## Local preview
 

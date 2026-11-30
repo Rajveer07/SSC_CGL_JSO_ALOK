@@ -472,7 +472,44 @@ function indicesGraph(quantity) {
   };
 }
 
+function correlationLabGraph(slope, scatter) {
+  const xs = [-2,-1,0,1,2];
+  const noise = [1,-1,0,-1,1];
+  const ys = xs.map((x,i) => slope*x + scatter*noise[i]);
+  const meanY = average(ys);
+  const sxx = 10;
+  const sxy = xs.reduce((total,x,i) => total+x*(ys[i]-meanY),0);
+  const syy = ys.reduce((total,y) => total+(y-meanY)**2,0);
+  const r = syy ? sxy/Math.sqrt(sxx*syy) : null;
+  const fitSlope = sxy/sxx;
+  return {
+    x:[-2.5,2.5], y:[-8,8], x_label:"Illustrative X", y_label:"Illustrative Y",
+    series:[points(xs.map((x,i)=>[x,ys[i]]),"Paired observations"),
+      line([[-2,meanY-2*fitSlope],[2,meanY+2*fitSlope]],"Least-squares line",1)],
+    reading:"Five illustrative pairs. Pearson r = " + (r === null ? "undefined (constant Y)" : number(r)) +
+      "; fitted Y-on-X slope = " + number(fitSlope) + ". A zero value of r can coexist with a curved pattern.",
+  };
+}
+function regressionLabGraph(lastY) {
+  const xs = [1,2,3,4,5], ys = [2,3,5,6,lastY];
+  const meanX = 3, meanY = average(ys);
+  const sxx = 10, sxy = xs.reduce((total,x,i)=>total+(x-meanX)*(ys[i]-meanY),0);
+  const b = sxy/sxx, a = meanY-b*meanX;
+  const residuals = xs.map((x,i)=>ys[i]-(a+b*x));
+  const sse = sum(residuals.map(e=>e*e));
+  return {
+    x:[0.5,5.5], y:[0,12], x_label:"Illustrative X", y_label:"Illustrative Y",
+    series:[points(xs.map((x,i)=>[x,ys[i]]),"Observations"),
+      line([[1,a+b],[5,a+5*b]],"Least-squares fit",1),
+      ...xs.map((x,i)=>line([[x,a+b*x],[x,ys[i]]],"Vertical residual",2,"4 3"))],
+    reading:"Five illustrative pairs. Fitted line: Y = " + number(a) + " + " + number(b) + "X; residual sum of squares = " + number(sse) +
+      ". Dashed vertical segments show observed minus fitted response.",
+  };
+}
+export {correlationLabGraph, regressionLabGraph};
 const models = {
+  "correlation-lab":{controls:[["Linear slope",-2,2,0.25,1],["Curved scatter",0,3,0.25,1]],graph:correlationLabGraph},
+  "regression-lab":{controls:[["Response at X = 5",1,11,0.25,8]],graph:regressionLabGraph},
   centre:{controls:[["Largest observation",8,30,1,12]],graph:centreGraph},
   spread:{controls:[["Scale for group B",0.25,3,0.25,1.5]],graph:spreadGraph},
   skewness:{controls:[["First beta shape",2,10,1,3]],graph:skewGraph},
