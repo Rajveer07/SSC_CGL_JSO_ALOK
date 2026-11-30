@@ -11,7 +11,7 @@ const main = document.querySelector("main");
 const shell = document.querySelector(".shell");
 const sidebar = document.querySelector("#sidebar");
 const menu = document.querySelector("#menu");
-let data, chapters, topics, rowsByID, notesByChapter;
+let data, chapters, topics, rowsByID, notesByChapter, handbook;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, s => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]));
 const name = key => String(key ?? "Unclassified").replaceAll("_", " ").replace(/^\w/, x => x.toUpperCase());
 const percent = (n, d) => d ? (100*n/d).toFixed(1).replace(/\.0$/,"") + "%" : "—";
@@ -274,22 +274,64 @@ function renderPareto() {
       table(["Micro-topic","Count","Cumulative","PYQ references"],ranks.slice(0,n).map((r,i)=>[esc(r.label),r.count,percent(points[i],relevant.length),refs(r.question_ids,2)]));
   });
 }
+function handbookProse(value) {
+  return String(value ?? "").split(/(\\\([\s\S]*?\\\))/).map(part =>
+    part.startsWith("\\(") && part.endsWith("\\)")
+      ? '<span data-tex="'+esc(part.slice(2,-2))+'"></span>' : esc(part)).join("");
+}
+const handbookMath = tex => '<span data-tex="'+esc(tex)+'" data-display></span>';
 function renderFormulas(p) {
-  filters(head("Formula Handbook","Browse recorded formulas and theorems by syllabus chapter.")+
-    '<section class="panel"><form data-filters class="controls">'+select("Chapter","chapter",chapterOptions(),p.get("chapter"))+search("Search formulas and concepts")+
-    '</form><div id="output"></div></section>',f=>{
+  const chapterOptions=[["","All nine chapters"],...handbook.chapters.map(c=>[c.id,c.title])];
+  const chapterNav='<nav class="handbook-nav" aria-label="Formula chapters">'+
+    handbook.chapters.map((c,i)=>'<a href="'+href("formulas",{chapter:c.id})+'"'+
+      (p.get("chapter")===c.id?' aria-current="page"':"")+'>'+(i+1)+'. '+esc(c.title)+'</a>').join("")+'</nav>';
+  filters('<div class="handbook-reader">'+head("Formula Handbook","A concise chapter-wise reference for the complete Statistics course.")+
+    chapterNav+'<form data-filters class="handbook-controls">'+
+    select("Chapter","chapter",chapterOptions,p.get("chapter"))+
+    '<label>Search formulas, concepts or distributions<input name="query" type="search" value="'+esc(p.get("query")??"")+'" placeholder="e.g. Poisson, skewness, Fisher"></label>'+
+    '</form><div id="output"></div></div>',f=>{
     const query=f.query.toLowerCase().trim();
-    const groups=Object.entries(chapters).filter(([cid])=>!f.chapter||cid===f.chapter).map(([cid,title])=>{
-      const entries=data.formulas.map(formula=>({...formula,members:formula.question_ids.filter(id=>rowsByID[id].chapter_id===cid)}))
-        .filter(r=>r.members.length).map(r=>({...r,topicList:[...new Set(r.members.map(id=>rowsByID[id].topic_id))].map(id=>topics[id]).filter(Boolean)}))
-        .filter(r=>[r.label,...r.topicList.map(t=>t.micro_topic)].join(" ").toLowerCase().includes(query));
-      return {cid,title,entries};
-    }).filter(g=>g.entries.length);
-    document.querySelector("#output").innerHTML=groups.map(g=>'<h2 class="section-gap">'+textbookLink(g.cid,g.title)+'</h2>'+
-      g.entries.map(f=>'<details><summary>'+math(f.label)+' <span class="pill">'+f.members.length+' references</span></summary>'+
-        '<div class="formula">'+f.topicList.map(t=>'<p><strong>'+textbookLink(g.cid,t.micro_topic,t.topic_id)+'</strong><br>'+esc(t.shortest_reliable_solution_method)+
-          '<br><span class="muted">Use with '+esc(t.required_prerequisite_knowledge)+' · Trap: '+esc(t.common_conceptual_trap)+'</span></p>').join("")+
-        '<p>PYQ references · '+refs(f.members)+'</p></div></details>').join("")).join("")||'<p>No matching formula annotations.</p>';
+    for(const link of main.querySelectorAll(".handbook-nav a")){
+      const selected=new URLSearchParams(link.hash.split("?")[1]??"").get("chapter");
+      if(selected===f.chapter)link.setAttribute("aria-current","page");
+      else link.removeAttribute("aria-current");
+    }
+    const groups=handbook.chapters.filter(c=>!f.chapter||c.id===f.chapter).map(chapter=>{
+      const topicNames=Object.fromEntries(chapter.topics.map(t=>[t.id,t.title]));
+      const matches=entry=>!query||[entry.name,entry.symbols,entry.conditions,entry.keywords,
+        topicNames[entry.topic_id],chapter.title].join(" ").toLowerCase().includes(query);
+      const entries=handbook.entries.filter(e=>e.chapter_id===chapter.id&&matches(e));
+      const comparisons=handbook.comparisons.filter(t=>t.chapter_id===chapter.id).map(t=>({
+        ...t,rows:t.rows.filter(row=>!query||[t.title,...row,topicNames[row.at(-1)]].join(" ").toLowerCase().includes(query))
+      })).filter(t=>t.rows.length);
+      if(!entries.length&&!comparisons.length)return "";
+      const grouped=new Map();
+      for(const entry of entries){
+        if(!grouped.has(entry.topic_id))grouped.set(entry.topic_id,[]);
+        grouped.get(entry.topic_id).push(entry);
+      }
+      const topicLink=id=>href("notes",{chapter:chapter.id,topic:id});
+      const body=chapter.topics.filter(t=>grouped.has(t.id)).map(t=>{
+        const topicId=t.id,items=grouped.get(topicId);
+        return (
+        '<section class="handbook-topic"><h3><a href="'+topicLink(topicId)+'">'+
+        esc(topicNames[topicId]??topicId)+'</a></h3>'+
+        items.map(entry=>'<div class="handbook-entry"><h4>'+handbookProse(entry.name)+'</h4>'+
+          '<div class="handbook-equation">'+handbookMath(entry.tex)+'</div>'+
+          (entry.symbols?'<p><strong>Symbols:</strong> '+handbookProse(entry.symbols)+'</p>':"")+
+          (entry.conditions?'<p><strong>Use:</strong> '+handbookProse(entry.conditions)+'</p>':"")+
+          '</div>').join("")+'</section>');
+      }).join("");
+      const tables=comparisons.map(comp=>'<section class="handbook-comparison"><h3>'+esc(comp.title)+'</h3>'+
+        '<div class="table-wrap"><table><thead><tr>'+comp.headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+
+        comp.rows.map(row=>'<tr><th scope="row"><a href="'+topicLink(row.at(-1))+'">'+handbookProse(row[0])+'</a></th>'+
+          row.slice(1,-1).map(cell=>'<td>'+(cell==="Undefined"||cell.startsWith("No ")||cell.startsWith("Any ")||cell.startsWith("MGF ")
+            ?handbookProse(cell):'<span data-tex="'+esc(cell)+'"></span>')+'</td>').join("")+'</tr>').join("")+
+        '</tbody></table></div></section>').join("");
+      return '<section class="handbook-chapter"><h2>'+(handbook.chapters.indexOf(chapter)+1)+'. '+
+        esc(chapter.title)+'</h2>'+body+tables+'</section>';
+    }).filter(Boolean);
+    document.querySelector("#output").innerHTML=groups.join("")||'<p>No matching formulas.</p>';
   });
 }
 const patternNames={exact_repetition:"Exact repetition",numerical_variation:"Numerical variation",structurally_identical_model:"Structural model"};
@@ -403,11 +445,10 @@ function renderQuality() {
       '<p>Transcription, topic classification and answer verification are separate checks. A question can count towards topic frequency while its answer is disputed. The PYQ Explorer records the publisher highlight, independent answer and official-source field separately. Question text and options appear only with documented redistribution clearance.</p>' +
       '<a href="#explorer">Inspect question references</a>');
 }
-const supportButton = supporterURL ? '<a class="button secondary" href="' + esc(supporterURL) + '">Buy Me a Coffee</a>' : "";
+const supportButton = "";
 const contribute = '<a href="' + esc(contributionURL) + '">Contribute</a>';
 document.querySelector("#community-links").innerHTML = contribute + (supportButton ? " " + supportButton : "");
-const renderers={support:()=>head("Support JSO Intelligence","The site is free and donations are completely voluntary.") +
-    (supportButton || '<p class="muted">The Buy Me a Coffee link is disabled until a supporter profile is supplied.</p>'),overview:renderOverview,chapters:renderChapters,topics:renderTopics,years:renderYears,
+const renderers={overview:renderOverview,chapters:renderChapters,topics:renderTopics,years:renderYears,
   pareto:renderPareto,formulas:renderFormulas,patterns:renderPatterns,explorer:renderExplorer,
   quality:renderQuality,roadmap:renderRoadmap};
 function toggleMenu(open) {
@@ -460,9 +501,12 @@ function route(focus=false){
 }
 window.addEventListener("hashchange",()=>route(true));
 try {
-  const response=await fetch(new URL("./dataset.json",import.meta.url));
-  if(!response.ok)throw new Error("Dataset request failed");
-  data=await response.json();
+  const [datasetResponse,handbookResponse]=await Promise.all([
+    fetch(new URL("./dataset.json",import.meta.url)),
+    fetch(new URL("./formula-handbook.json",import.meta.url)),
+  ]);
+  if(!datasetResponse.ok||!handbookResponse.ok)throw new Error("Site data request failed");
+  [data,handbook]=await Promise.all([datasetResponse.json(),handbookResponse.json()]);
   chapters=Object.fromEntries(data.taxonomy.chapters.map(c=>[c.chapter_id,c.name]));
   topics=Object.fromEntries(data.taxonomy.chapters.flatMap(c=>c.topics.map(t=>[t.topic_id,{...t,chapter_id:c.chapter_id}])));
   rowsByID=Object.fromEntries(data.questions.map(r=>[r.question_id,r]));

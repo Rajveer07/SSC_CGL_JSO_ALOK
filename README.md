@@ -46,9 +46,6 @@ Open an issue to [offer study material, report a mathematical or factual error, 
 
 Developers can fork the public repository and open a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidance.
 
-## Support
-
-The website is free and donations are completely voluntary. [Buy Me a Coffee support page](https://rajveer07.github.io/SSC_CGL_JSO_ALOK/#support). Donations are disabled until the maintainer provides a profile URL.
 
 ## Acknowledgements
 

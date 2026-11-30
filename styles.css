@@ -230,3 +230,41 @@ summary{overflow-wrap:anywhere}
 .notes-reader .note-evidence{border-color:var(--line)}
 @media(max-width:760px){.notes-reader{font-size:1rem}.notes-reader .note-topic{padding:1.15rem .8rem}.notes-reader .note-example{padding-left:.7rem}}
 @media print{.notes-reader{--card:#fff;--ink:#000;--muted:#333;--line:#bbb;--accent:#000;color:#000}.notes-reader .note-topic{padding:0;border:0;break-inside:auto}.notes-reader .note-exercise{break-inside:avoid}.notes-reader .note-solution:not([open]){display:none}.notes-reader .note-solution[open]>summary{display:none}.notes-reader .solution-body{border:0;padding:0}.notes-reader [data-display]{overflow:visible}}
+
+/* Formula Handbook: compact textbook reference using the course reader palette. */
+main:has(>.handbook-reader){background:#faf9f6;max-width:none;min-height:calc(100vh - 64px)}
+:root[data-theme=dark] main:has(>.handbook-reader){background:#1b1c1b}
+.handbook-reader{--ink:#20201e;--muted:#62625e;--line:#deded8;--soft:#f6f6f3;--accent:#365a56;color:var(--ink);font-family:"STIX Two Text",Georgia,serif;font-size:1.03rem;line-height:1.55;max-width:68rem;margin-inline:auto}
+:root[data-theme=dark] .handbook-reader{--ink:#eeefec;--muted:#afb3ad;--line:#444944;--soft:#292c29;--accent:#b6d4c8}
+.handbook-reader .page-head{max-width:56rem}
+.handbook-reader .page-head h1,.handbook-reader h2,.handbook-reader h3,.handbook-reader h4{font-family:"STIX Two Text",Georgia,serif;color:var(--ink)}
+.handbook-reader a{color:var(--accent)}
+.handbook-nav{display:flex;flex-wrap:wrap;gap:.2rem .8rem;padding:.75rem 0 1rem;border-block:1px solid var(--line);font-family:"Source Sans 3",system-ui,sans-serif;font-size:.89rem;line-height:1.4}
+.handbook-nav a{padding:.2rem 0;text-decoration:none}
+.handbook-nav a:hover,.handbook-nav a[aria-current]{text-decoration:underline;text-underline-offset:.2em}
+.handbook-controls{display:flex;flex-wrap:wrap;align-items:end;gap:.8rem 1rem;margin:1.2rem 0 1.6rem;font-family:"Source Sans 3",system-ui,sans-serif;font-size:.9rem}
+.handbook-controls label{display:flex;flex-direction:column;gap:.3rem;flex:1 1 16rem;min-width:0}
+.handbook-controls input,.handbook-controls select{width:100%;max-width:100%;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:.5rem .65rem;font:inherit}
+.handbook-chapter{max-width:62rem;margin:0 0 2.8rem}
+.handbook-chapter>h2{font-size:clamp(1.45rem,2.5vw,1.9rem);line-height:1.25;border-bottom:1px solid var(--line);padding-bottom:.5rem;margin:2rem 0 1rem}
+.handbook-topic{margin:1.3rem 0 1.8rem;max-width:56rem}
+.handbook-topic>h3,.handbook-comparison>h3{font-size:1.18rem;line-height:1.3;margin:0 0 .5rem}
+.handbook-topic>h3 a{text-decoration:none}
+.handbook-topic>h3 a:hover{text-decoration:underline}
+.handbook-entry{border-top:1px solid var(--line);padding:.8rem 0 .75rem;break-inside:avoid}
+.handbook-entry h4{font-size:1.05rem;line-height:1.35;margin:0 0 .3rem;font-weight:650}
+.handbook-entry p{font-size:.92rem;line-height:1.5;margin:.2rem 0;color:var(--muted)}
+.handbook-entry p strong{color:var(--ink);font-weight:650}
+.handbook-equation{max-width:100%;overflow-x:auto;overflow-y:hidden;margin:.25rem 0 .45rem;padding:.12rem .05rem}
+.handbook-equation [data-display]{display:block;min-width:max-content;width:max-content;max-width:none;text-align:left}
+.handbook-equation .katex-display{margin:0;text-align:left}
+.handbook-reader [data-tex]:not([data-display]){vertical-align:baseline;font-size:1em}
+.handbook-reader [data-tex]:not([data-display]) .katex{font-size:1em}
+.handbook-comparison{margin:1.7rem 0 2rem}
+.handbook-comparison .table-wrap{border-radius:0;border-color:var(--line);max-width:100%;overflow-x:auto}
+.handbook-comparison table{font-family:"STIX Two Text",Georgia,serif;font-size:.9rem;line-height:1.45;min-width:45rem}
+.handbook-comparison th,.handbook-comparison td{padding:.52rem .65rem;border-color:var(--line);white-space:normal}
+.handbook-comparison th{background:var(--soft)}
+.handbook-comparison td .katex{font-size:1em}
+@media(max-width:760px){.handbook-reader{font-size:1rem}.handbook-nav{gap:.1rem .6rem}.handbook-controls{display:block}.handbook-controls label{margin-bottom:.65rem}.handbook-entry{padding:.75rem 0}.handbook-comparison table{min-width:42rem}}
+@media print{main:has(>.handbook-reader){background:#fff}.handbook-reader{--ink:#000;--muted:#333;--line:#aaa;--accent:#000;max-width:none;color:#000}.handbook-nav,.handbook-controls{display:none}.handbook-chapter{max-width:none;break-before:page}.handbook-chapter:first-child{break-before:auto}.handbook-topic,.handbook-comparison{max-width:none}.handbook-entry{break-inside:avoid}.handbook-equation{overflow:visible}.handbook-comparison .table-wrap{overflow:visible;border:0}.handbook-comparison table{min-width:0;font-size:.83rem}.handbook-comparison th{background:#eee}}
