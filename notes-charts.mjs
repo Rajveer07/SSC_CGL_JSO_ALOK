@@ -854,3 +854,5 @@ export {distTypeGraph,distBinomialShapeGraph,distHypergeomGraph,distBinomialPois
 export {binomialGraph, poissonGraph};
 
 export {distNegativeBinomialGraph,distGammaGraph};
+export {samplingGraph,confidenceGraph,testingGraph,studentGraph,chiGraph,fisherGraph,anovaGraph};
+export {componentsGraph,movingGraph,indicesGraph};
