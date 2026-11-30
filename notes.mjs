@@ -105,6 +105,7 @@ export function createNotes({main, data, esc, href, head, panel, table, refs, ty
     const chapterLink = (item, label) => item ?
       '<a href="' + chapterURL(item.id) + '">' + label + ' · ' + esc(item.title) + '</a>' : '';
     const course = Array.isArray(content.sections);
+    const partStatus = chapter.parts ? '<div class="note-part-status" aria-label="Chapter part availability">' + Object.entries(chapter.parts).map(([key, part]) => '<p><strong>' + esc(key) + ' — ' + esc(part.title) + '</strong>: ' + (part.status === "complete" ? "Available" : "Coming soon") + '</p>').join("") + '</div>' : "";
     const topicLinks = items => items.map(t => '<li><a href="' + topicURL(t.id) + '">' + esc(t.title) + '</a></li>').join("");
     const topicHTML = t => '<section class="panel note-topic" id="note-' + esc(t.id) + '" tabindex="-1">' +
       '<h' + (course ? '3' : '2') + '>' + prose(t.title) + '</h' + (course ? '3' : '2') + '>' +
@@ -114,7 +115,7 @@ export function createNotes({main, data, esc, href, head, panel, table, refs, ty
       '<h2>' + esc(section.title) + '</h2>' + section.topic_ids.map(id => topicHTML(content.topics.find(t => t.id === id))).join('') + '</section>').join('') :
       content.topics.map(topicHTML).join('');
     main.innerHTML = '<div class="notes-reader"><p><a href="#notes">All chapters</a></p>' +
-      head(chapter.title, course ? 'Complete lesson, reviewed PYQ linkage and practice with worked solutions.' : manifest.source + ' · PDF viewer pp. ' + chapter.viewer_pages.join("–")) +
+      head(chapter.title, course ? 'Lesson, reviewed PYQ linkage and practice with worked solutions.' : manifest.source + ' · PDF viewer pp. ' + chapter.viewer_pages.join("–")) + partStatus +
       (course ? '<p class="small"><a href="./notes-' + esc(chapter.id) + '-sources.json">Sources and coverage</a></p>' : '<p class="small muted">' + esc(content.attribution) + '</p>') +
       '<div class="notes-layout"><aside class="notes-toc panel"><nav aria-label="Chapter contents"><h2>Contents</h2>' +
       '<label class="notes-search">Find a topic<input type="search" placeholder="Topic name"></label>' +

@@ -109,6 +109,10 @@ export function mountCharts(root) {
       if (data.kind === "pie") pie(svg,data.values);
       else plot(svg,data);
     };
+    if (chart.kind.startsWith("probability-") && chart.kind !== "probability-bayes") {
+      probabilityDiagram(svg, chart.kind, description || caption);
+      continue;
+    }
     if (chart.kind === "grouped-frequency") {
       groupedFrequency(svg,chart,draw);
       continue;
@@ -117,6 +121,49 @@ export function mountCharts(root) {
       mountModel(figure, svg, models[chart.kind], draw, caption);
     } else {
       draw(chart, description || caption);
+    }
+  }
+}
+function probabilityDiagram(svg, kind, label) {
+  svg.setAttribute("aria-label",label);
+  const box = (x,y,w,h,value,fill) => {
+    svgNode(svg,"rect",{x,y,width:w,height:h,rx:5,fill,stroke:"currentColor","stroke-opacity":0.45});
+    svgNode(svg,"text",{x:x+w/2,y:y+h/2+5,"text-anchor":"middle"},value);
+  };
+  const branch = (x1,y1,x2,y2,value) => {
+    svgNode(svg,"line",{x1,y1,x2,y2,stroke:"currentColor","stroke-width":1.4});
+    svgNode(svg,"text",{x:(x1+x2)/2,y:(y1+y2)/2-5,"text-anchor":"middle"},value);
+  };
+  if (kind === "probability-sample-space") {
+    svgNode(svg,"text",{x:235,y:26,"text-anchor":"middle"},"Two ordered fair coin tosses");
+    [["HH",true],["HT",true],["TH",false],["TT",false]].forEach(([outcome,hit],i)=>
+      box(35+i*105,65,88,85,outcome,hit?"var(--soft)":"var(--card)"));
+    svgNode(svg,"text",{x:235,y:195,"text-anchor":"middle"},"First toss heads: {HH, HT} = 2 of 4 outcomes");
+  } else if (kind === "probability-venn") {
+    svgNode(svg,"rect",{x:20,y:20,width:430,height:210,fill:"var(--card)",stroke:"currentColor","stroke-opacity":0.4});
+    svgNode(svg,"circle",{cx:193,cy:125,r:75,fill:"var(--soft)",stroke:"currentColor","fill-opacity":0.8});
+    svgNode(svg,"circle",{cx:277,cy:125,r:75,fill:"var(--soft)",stroke:"currentColor","fill-opacity":0.6});
+    [[145,125,"A only: 4"],[235,125,"Both: 2"],[325,125,"B only: 2"],[60,205,"Neither: 4"]].forEach(([x,y,value])=>
+      svgNode(svg,"text",{x,y,"text-anchor":"middle"},value));
+    svgNode(svg,"text",{x:165,y:55},"A");svgNode(svg,"text",{x:305,y:55},"B");
+  } else if (kind === "probability-conditional") {
+    svgNode(svg,"text",{x:235,y:30,"text-anchor":"middle"},"Condition on A: retain six of twelve outcomes");
+    for(let i=0;i<12;i++) box(30+(i%6)*70,55+Math.floor(i/6)*65,55,48,
+      i<6?(i<2?"A, B":"A"):"not A",i<2?"var(--soft)":"var(--card)");
+    svgNode(svg,"text",{x:235,y:220,"text-anchor":"middle"},"Within A, two of six satisfy B: P(B | A) = 2/6");
+  } else if (kind === "probability-tree" || kind === "probability-comparison") {
+    const replacement = kind === "probability-comparison";
+    svgNode(svg,"text",{x:235,y:20,"text-anchor":"middle"},replacement?"Second red: replacement versus no replacement":"Three red, two blue; no replacement");
+    branch(35,125,170,65,"R: 3/5");branch(35,125,170,185,replacement?"R: 3/5":"B: 2/5");
+    if(replacement){
+      branch(170,65,360,65,"R: 3/5");branch(170,185,360,185,"R: 2/4");
+      svgNode(svg,"text",{x:300,y:108,"text-anchor":"middle"},"With replacement: 9/25");
+      svgNode(svg,"text",{x:300,y:228,"text-anchor":"middle"},"Without replacement: 3/10");
+    }else{
+      branch(170,65,350,45,"R: 2/4");branch(170,65,350,90,"B: 2/4");
+      branch(170,185,350,160,"R: 3/4");branch(170,185,350,215,"B: 1/4");
+      [[45,"RR: 3/10"],[90,"RB: 3/10"],[160,"BR: 3/10"],[215,"BB: 1/10"]].forEach(([y,value])=>
+        svgNode(svg,"text",{x:355,y:y+5},value));
     }
   }
 }
@@ -507,7 +554,23 @@ function regressionLabGraph(lastY) {
   };
 }
 export {correlationLabGraph, regressionLabGraph};
+function bayesLabGraph(prevalence,sensitivity,falsePositive) {
+  const prior=prevalence/100, trueMass=prior*sensitivity/100;
+  const falseMass=(1-prior)*falsePositive/100;
+  const positive=trueMass+falseMass;
+  const top=Math.max(10,Math.ceil(Math.max(1000*trueMass,1000*falseMass)*1.2/10)*10);
+  return {
+    x:[0.5,2.5],y:[0,top],x_ticks:[[1,"True +"],[2,"False +"]],
+    x_label:"Positive-result sources",y_label:"Expected count per 1000",
+    series:[{kind:"bars",values:[[0.8,1.2,1000*trueMass],[1.8,2.2,1000*falseMass]],label:"Expected count per 1000"}],
+    reading:"In an illustrative population of 1000, expected true positives = " + number(1000*trueMass) +
+      ", false positives = " + number(1000*falseMass) + ". Among positive results, condition probability = " +
+      (positive?number(100*trueMass/positive)+"%":"undefined because no positives occur") + ".",
+  };
+}
+export {bayesLabGraph};
 const models = {
+  "bayes-lab":{controls:[["Prevalence (%)",0.5,20,0.5,1],["Sensitivity (%)",50,100,1,90],["False-positive rate (%)",0,20,0.5,5]],graph:bayesLabGraph},
   "correlation-lab":{controls:[["Linear slope",-2,2,0.25,1],["Curved scatter",0,3,0.25,1]],graph:correlationLabGraph},
   "regression-lab":{controls:[["Response at X = 5",1,11,0.25,8]],graph:regressionLabGraph},
   centre:{controls:[["Largest observation",8,30,1,12]],graph:centreGraph},
