@@ -15,30 +15,56 @@ export function createNotes({main, data, esc, href, head, panel, table, refs, ty
   const prose = value => value.split(/(\\\([\s\S]*?\\\))/).map(part =>
     part.startsWith("\\(") && part.endsWith("\\)") ? equation(part.slice(2,-2)) : esc(part)).join("");
 
-  function blocks(items) {
+  function blocks(items, level = 3) {
     return items.map(block => {
       switch (block.type) {
         case "text": return '<p>' + prose(block.text) + '</p>';
         case "equation": return equation(block.tex, true);
-        case "steps": return '<ol>' + block.items.map(step => '<li>' + blocks(step) + '</li>').join("") + '</ol>';
+        case "steps": return '<ol>' + block.items.map(step => '<li>' + blocks(step, level) + '</li>').join("") + '</ol>';
+        case "solution": return '<details class="note-solution"><summary>Answer and step-by-step solution</summary>' + blocks(block.blocks, level) + '</details>';
+        case "pyq-linkage": return linkage(block.pyq_topic_ids);
+        case "references": return '<p>' + refs(block.question_ids, 6) + '</p>';
         case "table": return table(block.headers, block.rows.map(row => row.map(prose)));
         case "chart": return '<figure data-note-chart="' + esc(JSON.stringify(block)) + '"><figcaption>' +
           esc(block.caption) + ' <span class="muted">(' + (block.origin === "source" ?
             'Source example, p. ' + esc(block.page) : 'Illustrative data') + ')</span></figcaption></figure>';
-        default: return '<section class="note-block' + (block.type === "gap" ? ' callout' : '') + '"><h3>' +
-          esc(block.title || blockLabels[block.type]) + '</h3>' + blocks(block.blocks) + '</section>';
+        default: return '<section class="note-block' + (block.type === "gap" ? ' callout' : '') + '"><h' + level + '>' +
+          esc(block.title || blockLabels[block.type]) + '</h' + level + '>' + blocks(block.blocks, level) + '</section>';
       }
     }).join("");
   }
 
-  function evidence(ids) {
+  function linkage(ids) {
+    const matches = data.questions.filter(q => q.statistical_analysis_eligible && ids.includes(q.topic_id));
+    const denominator = data.chapters.reviewed_denominator;
+    const counts = ids.map(id => {
+      const topic = data.taxonomy.chapters.flatMap(c => c.topics).find(t => t.topic_id === id);
+      return [esc(topic.micro_topic), matches.filter(q => q.topic_id === id).length,
+        '<a href="' + href('explorer', {topic:id,status:'reviewed'}) + '">Browse reviewed references</a>'];
+    });
+    const years = data.years.map(year => {
+      const count = matches.filter(q => q.examination_year === year.year).length;
+      return [esc(year.year), count, year.reviewed_count,
+        year.reviewed_count ? (100*count/year.reviewed_count).toFixed(1) + '%' : '—',
+        year.complete ? 'Complete paper' : 'Partial review'];
+    });
+    return '<p>' + matches.length + ' reviewed appearances out of ' + denominator +
+      ' reviewed questions across the dataset (' + (100*matches.length/denominator).toFixed(1) +
+      '%). Historical frequencies describe the reviewed material; coverage varies by year.</p>' +
+      table(['Micro-topic','Reviewed appearances','References'], counts) +
+      table(['Examination year','Chapter appearances','Reviewed questions','Reviewed-year share','Coverage'], years) +
+      '<p><a href="#quality">Read the statistical limitations</a> · <a href="' +
+      href('chapters', {status:'reviewed'}) + '">Chapter analytics</a></p>' + evidence(ids, 4);
+  }
+
+  function evidence(ids, level = 3) {
     if (!ids?.length) return "";
     const matches = data.questions.filter(q => q.statistical_analysis_eligible && ids.includes(q.topic_id));
     const questionIDs = new Set(matches.map(q => q.question_id));
     if (!questionIDs.size) return '<p class="muted">No reviewed PYQs for the mapped topics.</p>';
     const related = item => item.question_ids.some(id => questionIDs.has(id));
     const concepts = data.topics.micro_topic.filter(t => ids.includes(t.key) && t.count).sort((a,b) => b.count-a.count);
-    const list = (title, items) => items.length ? '<h3>' + title + '</h3><ul>' +
+    const list = (title, items) => items.length ? '<h' + level + '>' + title + '</h' + level + '><ul>' +
       items.map(item => '<li>' + item + '</li>').join("") + '</ul>' : "";
     return '<details class="note-evidence"><summary>PYQ evidence · ' + matches.length + ' reviewed questions</summary>' +
       '<p class="muted small">Counts use reviewed records. Coverage varies by year. <a href="#years">View coverage and data quality</a>.</p>' +
@@ -78,17 +104,24 @@ export function createNotes({main, data, esc, href, head, panel, table, refs, ty
     const topicURL = id => href("notes", {chapter:chapter.id,topic:id});
     const chapterLink = (item, label) => item ?
       '<a href="' + chapterURL(item.id) + '">' + label + ' · ' + esc(item.title) + '</a>' : '';
+    const course = Array.isArray(content.sections);
     const topicLinks = items => items.map(t => '<li><a href="' + topicURL(t.id) + '">' + esc(t.title) + '</a></li>').join("");
+    const topicHTML = t => '<section class="panel note-topic" id="note-' + esc(t.id) + '" tabindex="-1">' +
+      '<h' + (course ? '3' : '2') + '>' + esc(t.title) + '</h' + (course ? '3' : '2') + '>' +
+      (!course && t.source_ref ? '<p class="muted small">' + esc(t.source_ref) + '</p>' : '') +
+      blocks(t.blocks, course ? 4 : 3) + (course ? '' : evidence(t.pyq_topic_ids)) + '</section>';
+    const article = course ? content.sections.map(section => '<section class="course-section" id="note-' + esc(section.id) + '" tabindex="-1">' +
+      '<h2>' + esc(section.title) + '</h2>' + section.topic_ids.map(id => topicHTML(content.topics.find(t => t.id === id))).join('') + '</section>').join('') :
+      content.topics.map(topicHTML).join('');
     main.innerHTML = '<div class="notes-reader"><p><a href="#notes">All chapters</a></p>' +
-      head(chapter.title, manifest.source + ' · PDF viewer pp. ' + chapter.viewer_pages.join("–")) +
-      '<p class="small muted">' + esc(content.attribution) + '</p>' +
+      head(chapter.title, course ? 'Complete lesson, reviewed PYQ linkage and practice with worked solutions.' : manifest.source + ' · PDF viewer pp. ' + chapter.viewer_pages.join("–")) +
+      (course ? '<p class="small"><a href="./notes-' + esc(chapter.id) + '-sources.json">Sources and coverage</a></p>' : '<p class="small muted">' + esc(content.attribution) + '</p>') +
       '<div class="notes-layout"><aside class="notes-toc panel"><nav aria-label="Chapter contents"><h2>Contents</h2>' +
       '<label class="notes-search">Find a topic<input type="search" placeholder="Topic name"></label>' +
-      '<p class="small muted" data-no-topics hidden>No matching topics.</p><ol data-topics>' + topicLinks(content.topics) + '</ol></nav>' +
+      '<p class="small muted" data-no-topics hidden>No matching topics.</p><ol data-topics>' + (course ?
+        content.sections.map(section => '<li><a href="' + topicURL(section.id) + '">' + esc(section.title) + '</a><ol>' + topicLinks(content.topics.filter(t => section.topic_ids.includes(t.id))) + '</ol></li>').join('') : topicLinks(content.topics)) + '</ol></nav>' +
       '</aside><article>' +
-      content.topics.map(t => '<section class="panel note-topic" id="note-' + esc(t.id) + '" tabindex="-1">' +
-        '<h2>' + esc(t.title) + '</h2>' + (t.source_ref ? '<p class="muted small">' + esc(t.source_ref) + '</p>' : '') +
-        blocks(t.blocks) + evidence(t.pyq_topic_ids) + '</section>').join("") +
+      article +
       '<nav class="pagination" aria-label="Adjacent chapters">' + chapterLink(published[position-1], "Previous") +
       chapterLink(published[position+1], "Next") + '</nav></article></div></div>';
     const root = main.firstElementChild;
