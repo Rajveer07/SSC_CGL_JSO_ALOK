@@ -55,7 +55,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 .controls label{display:grid;gap:4px;color:var(--muted);font-weight:650;font-size:13px}
 .controls input,.controls select{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:41px;max-width:100%}
 .controls input[type=search]{width:min(270px,75vw)}
-.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft);font-weight:700;white-space:nowrap}tr:last-child td{border-bottom:0}td a{white-space:nowrap}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft);font-weight:700;white-space:nowrap}tr:last-child td{border-bottom:0}td a{white-space:nowrap}.notes-index table{table-layout:auto}.notes-index td a{white-space:normal}
 .heat td{text-align:center;white-space:nowrap;background:color-mix(in srgb,var(--bar) var(--strength),var(--card))}
 .heat td a{color:var(--ink);font-weight:700}details{border-bottom:1px solid var(--line);padding:9px 0}details:last-child{border-bottom:0}summary{cursor:pointer;font-weight:670}
 .formula{overflow:auto;padding:8px 0;color:var(--ink)}

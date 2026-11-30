@@ -79,15 +79,12 @@ export function createNotes({main, data, esc, href, head, panel, table, refs, ty
   }
 
   function index(message = "") {
-    const status = {complete:"Available", pending:"Pending", blocked:"Blocked"};
-    const sourceIssues = manifest.source_issues.map(issue => '<p>' + esc(issue) + '</p>').join("");
     return head("Study Notes", "Browse chapters in source order.") +
       (message ? '<p class="callout">' + esc(message) + '</p>' : '') +
-      (manifest.chapters.length ? table(["Chapter", "PDF viewer pages", "Local edition", "Last updated"], manifest.chapters.map(c => [
+      (manifest.chapters.length ? '<div class="notes-index">' + table(["Chapter", "Last updated"], manifest.chapters.map(c => [
         c.status === "complete" ? '<a href="' + chapterURL(c.id) + '">' + esc(c.title) + '</a>' : esc(c.title),
-        esc(c.viewer_pages.join("–")), status[c.status], esc(c.last_updated),
-      ])) : panel("Chapter index pending", "", "")) +
-      (sourceIssues ? panel("Source pagination and scan gaps", "", sourceIssues) : "");
+        esc(c.last_updated),
+      ])) + '</div>' : panel("Chapter index pending", "", ""));
   }
 
   function jump(id) {
