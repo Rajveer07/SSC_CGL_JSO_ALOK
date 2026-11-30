@@ -569,7 +569,263 @@ function bayesLabGraph(prevalence,sensitivity,falsePositive) {
   };
 }
 export {bayesLabGraph};
+
+function rvPmfGraph(p) {
+  const masses=[(1-p)**2,2*p*(1-p),p*p];
+  return {x:[-.5,2.5],y:[0,1],x_ticks:ticksAt([0,1,2]),
+    x_label:"Number of heads",y_label:"Probability mass",
+    series:[bars(masses.map((v,i)=>[i-.28,i+.28,v]),"PMF")],
+    reading:"Illustrative independent tosses with head probability "+number(p)+
+      ". Masses for 0, 1, 2 heads: "+masses.map(number).join(", ")+
+      "; total 1."};
+}
+function rvDensityAreaGraph(a,b) {
+  const lo=Math.min(a,b),hi=Math.max(a,b);
+  return {x:[0,1],y:[0,2],x_label:"x",y_label:"Density",
+    series:[shaded(lo,hi,x=>2*x,"Probability area",1),
+      line(curve(0,1,x=>2*x),"f(x) = 2x",0)],
+    reading:"Illustrative density f(x)=2x on [0,1]. Shaded interval "+
+      number(lo)+" to "+number(hi)+" has exact probability "+
+      number(hi*hi-lo*lo)+"; density height is not point probability."};
+}
+function rvCdfGraph(x) {
+  return {x:[0,1],y:[0,2],x_label:"x",y_label:"Value",
+    series:[line(curve(0,1,u=>2*u),"Density f(x)=2x",0),
+      line(curve(0,1,u=>u*u),"CDF F(x)=x²",1),
+      points([[x,x*x]],"Accumulated probability",2)],
+    reading:"At x="+number(x)+", the density height is "+number(2*x)+
+      " and accumulated area F(x) is "+number(x*x)+
+      ". The slope of F at this x is f(x)."};
+}
+function rvBalanceGraph(tail) {
+  const masses=[tail/2,1-tail,tail/2];
+  return {x:[0,6],y:[0,1],x_ticks:ticksAt([1,3,5]),
+    x_label:"Value x",y_label:"Probability mass",
+    series:[bars([1,3,5].map((x,i)=>[x-.23,x+.23,masses[i]]),"PMF"),
+      line([[3,0],[3,1]],"Mean = 3",1,"4 3")],
+    reading:"Illustrative masses at 1, 3, 5 are "+masses.map(number).join(", ")+
+      ". Mean 3; variance "+number(4*tail)+
+      ". More tail mass increases spread without moving the balance point."};
+}
+function rvTransformGraph(b) {
+  const mass=new Map();
+  [0,1,2].forEach((x,i)=>{const y=1+b*x;mass.set(y,(mass.get(y)||0)+[.2,.5,.3][i]);});
+  const values=[...mass.entries()].sort((a,c)=>a[0]-c[0]);
+  return {x:[-4,6],y:[0,1],x_label:"Transformed value y = 1 + bx",
+    y_label:"Probability mass",series:[bars(values.map(([y,p])=>[y-.18,y+.18,p]),"Transformed PMF")],
+    reading:"Illustrative X masses 0.2, 0.5, 0.3 at 0, 1, 2. With b="+b+
+      ", E[Y]="+number(1+1.1*b)+" and Var(Y)="+number(.49*b*b)+
+      ". Equal mapped values have combined mass."};
+}
+function rvJointGraph(d) {
+  const mass=[.15+d,.35-d,.15-d,.35+d];
+  return {x:[-.5,3.5],y:[0,.55],x_ticks:[[0,"0,0"],[1,"0,1"],[2,"1,0"],[3,"1,1"]],
+    x_label:"Joint cell (X,Y)",y_label:"Joint probability",
+    series:[bars(mass.map((p,i)=>[i-.29,i+.29,p]),"Joint PMF")],
+    reading:"Illustrative marginals P(X=1)=0.5 and P(Y=1)=0.7 remain fixed. Cell masses: "+
+      mass.map(number).join(", ")+". Cov(X,Y)="+number(d)+
+      (Math.abs(d)<1e-9?"; X and Y are independent.":"; X and Y are dependent.")};
+}
+
+// Chapter 6C model charts use probability mass or integrated density, never arbitrary heights.
+function chooseCount(n,k) {
+  if (k<0 || k>n || !Number.isInteger(k)) return 0;
+  k=Math.min(k,n-k);
+  let out=1;
+  for(let i=1;i<=k;i++)out*= (n-k+i)/i;
+  return out;
+}
+function binomialMasses(n,p) {
+  if(p===0)return [1,...seq(n,()=>0)];
+  if(p===1)return [...seq(n,()=>0),1];
+  let v=(1-p)**n;
+  return seq(n+1,k=>{if(k)v*=((n-k+1)/k)*p/(1-p);return v;});
+}
+function poissonMasses(rate,last) {
+  let v=Math.exp(-rate);
+  return seq(last+1,k=>{if(k)v*=rate/k;return v;});
+}
+function normalArea(z) {
+  if(z<=-8)return 0;
+  if(z>=8)return 1;
+  return Math.max(0,Math.min(1,normalCDF(z)));
+}
+function distTypeGraph(type) {
+  if(type===0)return {x:[-.5,2.5],y:[0,.6],x_ticks:ticksAt([0,1,2]),
+    x_label:"Discrete value",y_label:"Probability mass",
+    series:[bars([.25,.5,.25].map((v,i)=>[i-.28,i+.28,v]),"PMF")],
+    reading:"Illustrative discrete law: masses 0.25, 0.50, 0.25 at 0, 1, 2; they sum to 1."};
+  const density=x=>Math.max(0,1-Math.abs(x-1));
+  return {x:[0,2],y:[0,1.1],x_label:"Continuous value",y_label:"Probability density",
+    series:[line(curve(0,2,density),"Triangular PDF")],
+    reading:"Illustrative continuous triangular density: area 1 on [0,2]; each individual point has probability 0."};
+}
+function distBinomialShapeGraph(p) {
+  const n=12,m=binomialMasses(n,p),mode=(n+1)*p;
+  const modes=Number.isInteger(mode)?[mode-1,mode]:[Math.floor(mode)];
+  const skew=(1-2*p)/Math.sqrt(n*p*(1-p));
+  return {x:[-.5,n+.5],y:[0,Math.max(...m)*1.12],x_ticks:ticksAt([0,3,6,9,12]),
+    x_label:"Successes in 12 trials",y_label:"Probability mass",
+    series:[bars(m.map((v,k)=>[k-.34,k+.34,v]),"Binomial PMF")],
+    reading:"Illustrative Bin(12,"+number(p)+"): mean "+number(n*p)+
+      ", skewness "+number(skew)+", mode"+(modes.length>1?"s ":" ")+modes.join(" and ")+
+      ". Masses sum to "+number(sum(m))+"."};
+}
+function distHypergeomGraph(n) {
+  const N=20,K=6,p=K/N,exact=seq(n+1,k=>chooseCount(K,k)*chooseCount(N-K,n-k)/chooseCount(N,n));
+  const approx=binomialMasses(n,p);
+  const top=Math.max(...exact,...approx)*1.16;
+  const stride=Math.max(1,Math.ceil(n/5));
+  return {x:[-.5,n+.5],y:[0,top],x_ticks:ticksAt(seq(Math.floor(n/stride)+1,i=>i*stride)),
+    x_label:"Marked objects in sample",y_label:"Probability mass",
+    series:[bars(exact.map((v,k)=>[k-.31,k-.03,v]),"Exact hypergeometric"),
+      bars(approx.map((v,k)=>[k+.03,k+.31,v]),"Binomial approximation")],
+    reading:"Illustrative finite box: 6 marked of 20, sample "+n+
+      " without replacement. Exact mean "+number(n*p)+
+      ", exact variance "+number(n*p*(1-p)*(N-n)/(N-1))+
+      "; binomial variance "+number(n*p*(1-p))+"."};
+}
+function distBinomialPoissonGraph(n,lambda) {
+  const p=lambda/n,last=Math.min(n,Math.ceil(lambda+5*Math.sqrt(lambda)));
+  const exact=binomialMasses(n,p).slice(0,last+1),approx=poissonMasses(lambda,last);
+  const top=Math.max(...exact,...approx)*1.16;
+  const stride=Math.max(1,Math.ceil(last/6));
+  return {x:[-.5,last+.5],y:[0,top],x_ticks:ticksAt(seq(Math.floor(last/stride)+1,i=>i*stride)),
+    x_label:"Event count k",y_label:"Probability mass",
+    series:[bars(exact.map((v,k)=>[k-.31,k-.03,v]),"Exact binomial"),
+      bars(approx.map((v,k)=>[k+.03,k+.31,v]),"Poisson approximation")],
+    reading:"Illustrative n="+n+", p="+number(p)+", matched mean λ="+lambda+
+      ". P(X=0) exact "+number(exact[0])+" versus Poisson "+number(approx[0])+
+      ". Displayed count tail is truncated; each model is normalized on its full support."};
+}
+function distNormalSDGraph(mean,sd) {
+  const lo=mean-4*sd,hi=mean+4*sd;
+  return {x:[lo,hi],y:[0,norm(mean,mean,sd)*1.12],
+    x_label:"Measurement",y_label:"Probability density",
+    series:[line(curve(lo,hi,x=>norm(x,mean,sd),320),"Normal density"),
+      line([[mean,0],[mean,norm(mean,mean,sd)]],"Mean",1,"4 3")],
+    reading:"Illustrative N("+number(mean)+","+number(sd*sd)+"): mean "+number(mean)+
+      ", SD "+number(sd)+", peak height "+number(norm(mean,mean,sd))+
+      ". The full density integrates to 1; tails beyond the display are omitted."};
+}
+function distStandardNormalRegionGraph(a,b) {
+  const lo=Math.min(a,b),hi=Math.max(a,b);
+  return {x:[-4,4],y:[0,.44],x_label:"Standard normal z",y_label:"Probability density",
+    series:[shaded(lo,hi,x=>norm(x),"Selected probability",1),
+      line(curve(-4,4,x=>norm(x)),"Standard normal density")],
+    reading:"Illustrative standard normal interval "+number(lo)+" to "+number(hi)+
+      ": exact CDF area "+number(normalArea(hi)-normalArea(lo))+
+      ". Endpoint order is normalized; point endpoints have zero mass."};
+}
+function distNormalBinomialGraph(n,p) {
+  const mean=n*p,sd=Math.sqrt(n*p*(1-p)),exact=binomialMasses(n,p);
+  const approx=seq(n+1,k=>normalArea((k+.5-mean)/sd)-normalArea((k-.5-mean)/sd));
+  const top=Math.max(...exact,...approx)*1.16,step=Math.max(1,Math.ceil(n/5));
+  const k=Math.floor(mean);
+  return {x:[-.5,n+.5],y:[0,top],x_ticks:ticksAt(seq(Math.floor(n/step)+1,i=>i*step)),
+    x_label:"Success count k",y_label:"Probability per integer",
+    series:[bars(exact.map((v,i)=>[i-.31,i-.03,v]),"Exact binomial mass"),
+      bars(approx.map((v,i)=>[i+.03,i+.31,v]),"Normal unit-bin area")],
+    reading:"Illustrative Bin("+n+","+number(p)+"): np="+number(mean)+
+      ", nq="+number(n*(1-p))+". For X≤"+k+", exact cumulative probability "+
+      number(sum(exact.slice(0,k+1)))+"; continuity-corrected normal area "+
+      number(normalArea((k+.5-mean)/sd))+"."};
+}
+function distNormalPoissonGraph(lambda) {
+  const last=Math.ceil(lambda+4*Math.sqrt(lambda)),sd=Math.sqrt(lambda);
+  const exact=poissonMasses(lambda,last);
+  const approx=seq(last+1,k=>normalArea((k+.5-lambda)/sd)-normalArea((k-.5-lambda)/sd));
+  const top=Math.max(...exact,...approx)*1.16,step=Math.max(1,Math.ceil(last/5)),k=Math.floor(lambda);
+  return {x:[-.5,last+.5],y:[0,top],x_ticks:ticksAt(seq(Math.floor(last/step)+1,i=>i*step)),
+    x_label:"Event count k",y_label:"Probability per integer",
+    series:[bars(exact.map((v,i)=>[i-.31,i-.03,v]),"Exact Poisson mass"),
+      bars(approx.map((v,i)=>[i+.03,i+.31,v]),"Normal unit-bin area")],
+    reading:"Illustrative Pois("+lambda+"): for X≤"+k+
+      ", exact cumulative probability "+number(sum(exact.slice(0,k+1)))+
+      "; continuity-corrected normal area "+number(normalArea((k+.5-lambda)/sd))+
+      ". Displayed upper tail is truncated."};
+}
+function distUniformGraph(a,width,first,second) {
+  const b=a+width,lo=a+width*Math.min(first,second),hi=a+width*Math.max(first,second);
+  const density=1/width;
+  return {x:[a-1,b+1],y:[0,density*1.2],x_label:"Value x",y_label:"Probability density",
+    series:[shaded(lo,hi,()=>density,"Selected probability",1),
+      line([[a,0],[a,density],[b,density],[b,0]],"Uniform density")],
+    reading:"Illustrative U("+number(a)+","+number(b)+"): density "+number(density)+
+      ", selected interval "+number(lo)+" to "+number(hi)+
+      ", exact probability "+number((hi-lo)/width)+"."};
+}
+function distExponentialGraph(rate,elapsed) {
+  const hi=Math.max(elapsed+10/rate,6/rate);
+  const density=x=>rate*Math.exp(-rate*x);
+  return {x:[0,hi],y:[0,rate*1.12],x_label:"Waiting time",y_label:"Probability density",
+    series:[shaded(elapsed,hi,density,"Visible survival tail",1),
+      line(curve(0,hi,density),"Exponential density")],
+    reading:"Illustrative Exp("+number(rate)+"): exact P(T>"+number(elapsed)+")="+
+      number(Math.exp(-rate*elapsed))+
+      ". The shaded visible tail ends at the plot boundary; omitted area is below "+
+      number(Math.exp(-rate*hi))+"."};
+}
+function distGeometricGraph(p) {
+  const q=1-p,last=Math.min(35,Math.ceil(Math.log(.001)/Math.log(q)));
+  const mass=seq(last,k=>p*q**k);
+  const step=Math.max(1,Math.ceil(last/6));
+  return {x:[.5,last+.5],y:[0,p*1.12],
+    x_ticks:ticksAt(seq(Math.floor((last-1)/step)+1,i=>i*step+1)),
+    x_label:"First successful trial",y_label:"Probability mass",
+    series:[bars(mass.map((v,k)=>[k+1-.31,k+1+.31,v]),"Geometric PMF")],
+    reading:"Illustrative first-success count with p="+number(p)+
+      ": mean "+number(1/p)+", variance "+number(q/(p*p))+
+      ", skewness "+number((2-p)/Math.sqrt(q))+
+      ". Probability beyond displayed trial "+last+" is "+number(q**last)+"."};
+}
+
+function distNegativeBinomialGraph(r,p) {
+  const q=1-p,mean=r/p,sd=Math.sqrt(r*q)/p;
+  const last=Math.min(60,Math.ceil(mean+5*sd));
+  let v=p**r;
+  const masses=seq(last-r+1,k=>{if(k)v*=((k+r-1)/k)*q;return v;});
+  const step=Math.max(1,Math.ceil((last-r)/5));
+  return {x:[r-.5,last+.5],y:[0,Math.max(...masses)*1.12],
+    x_ticks:ticksAt(seq(Math.floor((last-r)/step)+1,i=>r+i*step)),
+    x_label:"Trial of rth success",y_label:"Probability mass",
+    series:[bars(masses.map((mass,k)=>[r+k-.32,r+k+.32,mass]),"Negative binomial PMF")],
+    reading:"Illustrative wait for "+r+" successes, p="+number(p)+
+      ": mean "+number(mean)+", variance "+number(r*q/(p*p))+
+      ". Probability beyond displayed trial "+last+" is "+number(Math.max(0,1-sum(masses)))+"."};
+}
+function distGammaGraph(shape,rate) {
+  const mean=shape/rate,sd=Math.sqrt(shape)/rate,hi=mean+5*sd;
+  const density=x=>x===0&&shape>1?0:
+    rate**shape*x**(shape-1)*Math.exp(-rate*x)/gammaHalf(shape);
+  const mode=shape===1?0:(shape-1)/rate;
+  return {x:[0,hi],y:[0,density(mode)*1.12],
+    x_label:"Waiting time",y_label:"Probability density",
+    series:[line(curve(0,hi,density),"Gamma density")],
+    reading:"Illustrative Gamma(shape "+shape+", rate "+number(rate)+
+      "): mean "+number(mean)+", variance "+number(shape/(rate*rate))+
+      ", mode "+number(mode)+". Full density area is 1; the displayed right tail is truncated."};
+}
 const models = {
+  "dist-negative-binomial-lab":{controls:[["Required successes",1,5,1,2],["Success probability",.2,.8,.1,.5]],graph:distNegativeBinomialGraph},
+  "dist-gamma-lab":{controls:[["Shape",1,6,1,2],["Rate",.5,3,.5,1]],graph:distGammaGraph},
+  "dist-type-lab":{controls:[["Model",0,1,1,0,["Discrete PMF","Continuous density"]]],graph:distTypeGraph},
+  "dist-binomial-shape":{controls:[["Success probability",.05,.95,.05,.5]],graph:distBinomialShapeGraph},
+  "dist-hypergeom-lab":{controls:[["Sample size",1,12,1,5]],graph:distHypergeomGraph},
+  "dist-binomial-poisson":{controls:[["Trials",20,100,10,50],["Matched mean",1,5,.5,2]],graph:distBinomialPoissonGraph},
+  "dist-normal-sd":{controls:[["Mean",-4,4,.5,0],["Standard deviation",.5,3,.25,1]],graph:distNormalSDGraph},
+  "dist-standard-normal-region":{controls:[["First endpoint",-3,3,.25,-1],["Second endpoint",-3,3,.25,1]],graph:distStandardNormalRegionGraph},
+  "dist-normal-binomial":{controls:[["Trials",20,100,10,50],["Success probability",.2,.8,.1,.5]],graph:distNormalBinomialGraph},
+  "dist-normal-poisson":{controls:[["Poisson mean",5,40,5,25]],graph:distNormalPoissonGraph},
+  "dist-uniform-lab":{controls:[["Left endpoint",-2,2,.5,0],["Interval width",1,5,.5,2],["First fraction",0,1,.1,.2],["Second fraction",0,1,.1,.8]],graph:distUniformGraph},
+  "dist-exponential-lab":{controls:[["Rate",.5,4,.5,2],["Elapsed time",0,5,.25,1]],graph:distExponentialGraph},
+  "dist-geometric-lab":{controls:[["Success probability",.1,.9,.05,.3]],graph:distGeometricGraph},
+  "rv-pmf-lab":{controls:[["Head probability",0,1,.05,.5]],graph:rvPmfGraph},
+  "rv-density-area":{controls:[["First endpoint",0,1,.05,.2],["Second endpoint",0,1,.05,.8]],graph:rvDensityAreaGraph},
+  "rv-cdf-lab":{controls:[["x",0,1,.05,.5]],graph:rvCdfGraph},
+  "rv-balance-lab":{controls:[["Total tail mass",0,1,.05,.5]],graph:rvBalanceGraph},
+  "rv-transform-lab":{controls:[["Slope b",-2,2,1,1]],graph:rvTransformGraph},
+  "rv-joint-lab":{controls:[["Association",-0.15,0.15,.05,0]],graph:rvJointGraph},
   "bayes-lab":{controls:[["Prevalence (%)",0.5,20,0.5,1],["Sensitivity (%)",50,100,1,90],["False-positive rate (%)",0,20,0.5,5]],graph:bayesLabGraph},
   "correlation-lab":{controls:[["Linear slope",-2,2,0.25,1],["Curved scatter",0,3,0.25,1]],graph:correlationLabGraph},
   "regression-lab":{controls:[["Response at X = 5",1,11,0.25,8]],graph:regressionLabGraph},
@@ -592,3 +848,9 @@ const models = {
   "moving-average":{controls:[["Window in quarters",2,7,1,4]],graph:movingGraph},
   "price-indices":{controls:[["Current quantity of A",1,18,1,8]],graph:indicesGraph},
 };
+export {rvPmfGraph, rvDensityAreaGraph, rvCdfGraph, rvBalanceGraph, rvTransformGraph, rvJointGraph};
+
+export {distTypeGraph,distBinomialShapeGraph,distHypergeomGraph,distBinomialPoissonGraph,distNormalSDGraph,distStandardNormalRegionGraph,distNormalBinomialGraph,distNormalPoissonGraph,distUniformGraph,distExponentialGraph,distGeometricGraph};
+export {binomialGraph, poissonGraph};
+
+export {distNegativeBinomialGraph,distGammaGraph};

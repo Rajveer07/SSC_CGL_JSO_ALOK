@@ -15,7 +15,7 @@ The current snapshot indexes 600 references. Frequency and weightage calculation
 
 ## Study Notes status
 
-Chapters 1–5 are available and reviewed. Chapter 6A (Probability Theory) is available; 6B (Random Variables and Mathematical Expectation) and 6C (Probability Distributions) are coming soon. Chapters 7–9 remain pending. The [Study Notes index](https://rajveer07.github.io/SSC_CGL_JSO_ALOK/#notes) lists source viewer page ranges and chapter availability. PDF viewer pages 123 and 190 are unreadable.
+Chapters 1–6 are available and reviewed. Chapter 6 combines 6A (Probability Theory), 6B (Random Variables and Mathematical Expectation), and 6C (Probability Distributions) in one lesson, PYQ linkage, and practice course. Chapters 7–9 remain pending. The [Study Notes index](https://rajveer07.github.io/SSC_CGL_JSO_ALOK/#notes) lists source viewer page ranges and chapter availability. PDF viewer pages 123 and 190 are unreadable.
 
 ## Local preview
 
