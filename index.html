@@ -8,6 +8,16 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.mjs"></script>
+  <script>
+    if (location.hostname === "rajveer07.github.io" &&
+        location.pathname.startsWith("/SSC_CGL_JSO_ALOK/")) {
+      const beacon = document.createElement("script");
+      beacon.type = "module";
+      beacon.src = "https://static.cloudflareinsights.com/beacon.min.js";
+      beacon.dataset.cfBeacon = '{"token": "85d6182db20e43e8b79b77c8c6ad5fcc"}';
+      document.head.append(beacon);
+    }
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -26,6 +36,7 @@
     <main id="main" tabindex="-1"><p class="panel" role="status">Loading the analysis dataset…</p></main>
     <footer class="site-footer">
       <p>Free educational resources for SSC CGL JSO.</p>
+      <p>On the live site, Cloudflare Web Analytics measures page use and performance without cookies.</p>
       <div id="community-links"></div>
     </footer>
   </div>
