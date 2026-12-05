@@ -26,8 +26,7 @@ export function createNotes({main, data, esc, href, head, panel, table, refs, ty
         case "references": return '<p>' + refs(block.question_ids, 6) + '</p>';
         case "table": return table(block.headers, block.rows.map(row => row.map(prose)));
         case "chart": return '<figure data-note-chart="' + esc(JSON.stringify(block)) + '"><figcaption>' +
-          prose(block.caption) + ' <span class="muted">(' + (block.origin === "source" ?
-            'Source example, p. ' + esc(block.page) : 'Illustrative data') + ')</span></figcaption></figure>';
+          prose(block.caption) + (block.origin === "source" ? '' : ' <span class="muted">(Illustrative data)</span>') + '</figcaption></figure>';
         default: return '<section class="note-block note-' + esc(block.type) + (block.type === "gap" ? ' callout' : '') + '"><h' + level + '>' +
           prose(block.title || blockLabels[block.type]) + '</h' + level + '>' + blocks(block.blocks, level) + '</section>';
       }
@@ -106,14 +105,13 @@ export function createNotes({main, data, esc, href, head, panel, table, refs, ty
     const topicLinks = items => items.map(t => '<li><a href="' + topicURL(t.id) + '">' + esc(t.title) + '</a></li>').join("");
     const topicHTML = t => '<section class="panel note-topic" id="note-' + esc(t.id) + '" tabindex="-1">' +
       '<h' + (course ? '3' : '2') + '>' + prose(t.title) + '</h' + (course ? '3' : '2') + '>' +
-      (!course && t.source_ref ? '<p class="muted small">' + esc(t.source_ref) + '</p>' : '') +
       blocks(t.blocks, course ? 4 : 3) + (course ? '' : evidence(t.pyq_topic_ids)) + '</section>';
     const article = course ? content.sections.map(section => '<section class="course-section" id="note-' + esc(section.id) + '" tabindex="-1">' +
       '<h2>' + esc(section.title) + '</h2>' + section.topic_ids.map(id => topicHTML(content.topics.find(t => t.id === id))).join('') + '</section>').join('') :
       content.topics.map(topicHTML).join('');
     main.innerHTML = '<div class="notes-reader"><p><a href="#notes">All chapters</a></p>' +
-      head(chapter.title, course ? 'Lesson, reviewed PYQ linkage and practice with worked solutions.' : manifest.source + ' · PDF viewer pp. ' + chapter.viewer_pages.join("–")) + partStatus +
-      (course ? '<p class="small"><a href="./notes-' + esc(chapter.id) + '-sources.json">Sources and coverage</a></p>' : '<p class="small muted">' + esc(content.attribution) + '</p>') +
+      head(chapter.title, 'Lesson, reviewed PYQ linkage and practice with worked solutions.') + partStatus +
+      '<p class="small muted">' + esc(content.attribution) + '</p>' +
       '<div class="notes-layout"><aside class="notes-toc panel"><nav aria-label="Chapter contents"><h2>Contents</h2>' +
       '<label class="notes-search">Find a topic<input type="search" placeholder="Topic name"></label>' +
       '<p class="small muted" data-no-topics hidden>No matching topics.</p><ol data-topics>' + (course ?

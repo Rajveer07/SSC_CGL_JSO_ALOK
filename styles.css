@@ -58,7 +58,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft);font-weight:700;white-space:nowrap}tr:last-child td{border-bottom:0}td a{white-space:nowrap}.notes-index table{table-layout:auto}.notes-index td a{white-space:normal}
 .heat td{text-align:center;white-space:nowrap;background:color-mix(in srgb,var(--bar) var(--strength),var(--card))}
 .heat td a{color:var(--ink);font-weight:700}details{border-bottom:1px solid var(--line);padding:9px 0}details:last-child{border-bottom:0}summary{cursor:pointer;font-weight:670}
-.formula{overflow:auto;padding:8px 0;color:var(--ink)}
+.formula{overflow:visible;padding:8px 0;color:var(--ink)}
 .pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}
 .roadmap-list{margin:0;padding-left:24px}
 .roadmap-list li{padding:7px 0}
@@ -96,8 +96,8 @@ select,.controls select{appearance:none;background-image:url("data:image/svg+xml
 }
 .table-wrap{position:relative}
 .bar-row a{overflow-wrap:anywhere}
-[data-tex]{overflow-wrap:anywhere}
-[data-rendered]{display:inline-block;position:relative;max-width:100%;overflow-x:auto;vertical-align:middle}
+[data-tex]{overflow-wrap:normal}
+[data-rendered]:not([data-display]){vertical-align:baseline}
 summary{overflow-wrap:anywhere}
 [data-rendered]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
@@ -119,9 +119,9 @@ summary{overflow-wrap:anywhere}
 
 .notes-reader figure{margin:16px 0}
 .notes-reader .chart-svg text{font-size:14px}
-.notes-reader [data-note-math]{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}
-.notes-reader [data-display]{display:block;margin-block:8px;padding-inline:4px;min-height:2.8em}
-.notes-reader .katex-display{margin:.5em 0;width:max-content;min-width:100%}
+.notes-reader [data-note-math]:not([data-display]){vertical-align:baseline}
+.notes-reader [data-display]{display:block;margin-block:8px}
+.notes-reader .katex-display{margin:.5em 0}
 .math-placeholder{font-size:.85em;color:var(--muted)}
 @media(max-width:940px){
   .notes-layout{display:block}
@@ -221,7 +221,7 @@ summary{overflow-wrap:anywhere}
 .notes-reader [data-note-math]:not([data-display]){display:inline;overflow:visible;vertical-align:baseline;white-space:normal;font-size:1em}
 .notes-reader [data-note-math]:not([data-display]) .katex{font-size:1em;line-height:1}
 .notes-reader [data-display]{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;min-height:0;margin:1.05rem 0;padding:.2rem .1rem;text-align:left}
-.notes-reader [data-display] .katex-display{margin:0;min-width:max-content;width:max-content;text-align:left}
+.notes-reader [data-display] .katex-display{margin:0;text-align:left}
 .notes-reader .table-wrap{margin:.8rem 0 1rem;border-radius:0}
 .notes-reader th{background:var(--soft)}
 .notes-reader td,.notes-reader th{padding:.55rem .7rem;line-height:1.45}
@@ -255,8 +255,8 @@ main:has(>.handbook-reader){background:#faf9f6;max-width:none;min-height:calc(10
 .handbook-entry h4{font-size:1.05rem;line-height:1.35;margin:0 0 .3rem;font-weight:650}
 .handbook-entry p{font-size:.92rem;line-height:1.5;margin:.2rem 0;color:var(--muted)}
 .handbook-entry p strong{color:var(--ink);font-weight:650}
-.handbook-equation{max-width:100%;overflow-x:auto;overflow-y:hidden;margin:.25rem 0 .45rem;padding:.12rem .05rem}
-.handbook-equation [data-display]{display:block;min-width:max-content;width:max-content;max-width:none;text-align:left}
+.handbook-equation{max-width:100%;overflow-x:auto;overflow-y:hidden;margin:.25rem 0 .45rem;padding:.2rem 0;scrollbar-width:thin}
+.handbook-equation [data-display]{display:block;width:max-content;min-width:100%;max-width:none;text-align:left;overflow:visible}
 .handbook-equation .katex-display{margin:0;text-align:left}
 .handbook-reader [data-tex]:not([data-display]){vertical-align:baseline;font-size:1em}
 .handbook-reader [data-tex]:not([data-display]) .katex{font-size:1em}

@@ -100,8 +100,8 @@ function loadKatexAsset(element, urlAttribute, filename, integrity) {
   });
 }
 function updateMathScrollFocus() {
-  for (const el of main.querySelectorAll("[data-rendered]")) {
-    if (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight) {
+  for (const el of main.querySelectorAll("[data-display][data-rendered], .handbook-equation")) {
+    if (el.scrollWidth > el.clientWidth + 1) {
       el.tabIndex = 0;
     } else {
       el.removeAttribute("tabindex");
@@ -360,7 +360,6 @@ function provenance(q) {
 function questionDetail(q) {
   return panel(short(q.question_id), q.syllabus_chapter ?? "Unclassified",
     (q.micro_topic ? '<p>'+textbookLink(q.chapter_id, q.micro_topic, q.topic_id)+'</p>' : '')+
-    '<p class="small muted">RBE English compilation · PDF '+(q.source_pages.length===1?"page ":"pages ")+esc(q.source_pages.join(", "))+'</p>'+
     '<p>'+pill(name(q.classification_status))+' '+pill(name(q.transcription_status),eligible(q))+'</p>'+
     (q.content_publishable?'<p>'+math(q.question_text)+'</p><ol>'+q.options.map(o=>'<li>'+math(o)+'</li>').join("")+'</ol>':
      '<p class="callout">Reference only. Redistribution clearance for the question content is unavailable.</p>')+provenance(q));
@@ -397,10 +396,10 @@ function renderExplorer(p) {
       const pages=Math.max(1,Math.ceil(matches.length/20));
       state.page=Math.min(state.page,pages-1);
       result.innerHTML='<p class="small muted" aria-live="polite">'+matches.length+' matching references</p>'+
-        table(["Reference","Chapter / micro-topic","Difficulty","PDF pages","Status"],matches.slice(state.page*20,state.page*20+20).map(q=>[
+        table(["Reference","Chapter / micro-topic","Difficulty","Status"],matches.slice(state.page*20,state.page*20+20).map(q=>[
           '<a href="'+href("explorer",{...f,id:q.question_id})+'">'+esc(short(q.question_id))+'</a>',
           esc(q.syllabus_chapter??"Unclassified")+'<br>'+textbookLink(q.chapter_id, q.micro_topic??"", q.topic_id),
-          esc(q.estimated_difficulty??"—"),esc(q.source_pages.join(", ")),pill(eligible(q)?"Reviewed":"Pending",eligible(q))
+          esc(q.estimated_difficulty??"—"),pill(eligible(q)?"Reviewed":"Pending",eligible(q))
         ]))+'<div class="pagination"><button class="button secondary" id="previous" '+(state.page===0?"disabled":"")+
         '>Previous</button><span class="small">Page '+(state.page+1)+' of '+pages+'</span><button class="button secondary" id="next" '+
         (state.page+1>=pages?"disabled":"")+'>Next</button></div>';
