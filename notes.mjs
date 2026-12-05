@@ -13,12 +13,14 @@ export function createNotes({main, data, esc, href, head, panel, table, refs, ty
   const equation = (tex, display = false) => '<span data-note-math data-tex="' + esc(tex) + '"' +
     (display ? ' data-display' : '') + '></span>';
   const prose = value => value.split(/(\\\([\s\S]*?\\\))/).map(part =>
-    part.startsWith("\\(") && part.endsWith("\\)") ? equation(part.slice(2,-2)) : esc(part)).join("");
+    part.startsWith("\\(") && part.endsWith("\\)") ? equation(part.slice(2,-2)) :
+      esc(part).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")).join("");
 
   function blocks(items, level = 3) {
     return items.map(block => {
       switch (block.type) {
         case "text": return '<p>' + prose(block.text) + '</p>';
+        case "bullets": return '<ul class="note-points">' + block.items.map(item => '<li>' + prose(item) + '</li>').join("") + '</ul>';
         case "equation": return equation(block.tex, true);
         case "steps": return '<ol>' + block.items.map(step => '<li>' + blocks(step, level) + '</li>').join("") + '</ol>';
         case "solution": return '<details class="note-solution"><summary>View solution</summary><div class="solution-body"><p class="solution-label">Solution</p>' + blocks(block.blocks, level) + '</div></details>';

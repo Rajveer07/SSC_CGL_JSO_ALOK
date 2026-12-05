@@ -1,7 +1,8 @@
-:root{color-scheme:light;--bg:#f5f7f8;--card:#fff;--ink:#172c38;--muted:#4f6270;--line:#dce4ef;--accent:#135c67;--soft:#e8f2f3;--bar:#287b86;--nav:#102c36;--nav-ink:#c1d4d8;--positive:#126146;--green:#e5f5ed;--radius:10px;font-family:"Source Sans 3",ui-sans-serif,system-ui,sans-serif}
+:root{color-scheme:light;--bg:#f5f7f8;--card:#fff;--ink:#172c38;--muted:#4f6270;--line:#dce4ef;--accent:#135c67;--soft:#e8f2f3;--bar:#287b86;--nav:#102c36;--nav-ink:#c1d4d8;--positive:#126146;--green:#e5f5ed;--radius:10px;--ui-font:ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;font-family:var(--ui-font)}
 :root[data-theme=dark]{color-scheme:dark;--bg:#101c23;--card:#17272f;--ink:#edf3ff;--muted:#aab9d2;--line:#344951;--accent:#94dce1;--soft:#203c43;--bar:#71bcc5;--positive:#a0e8c9;--green:#173b35}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5;font-size:16px}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-button,input,select{font:inherit}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui-font);font-size:16px;font-weight:400;line-height:1.7}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit}table{font-family:inherit}
+strong{font-weight:600}
 button,select{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--bar);outline-offset:3px}
 .skip{position:fixed;left:10px;top:-60px;background:var(--card);padding:9px;z-index:9}
@@ -22,7 +23,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 .top-actions{display:flex;align-items:center;gap:16px}
 .quiet-link{font-size:14px}
 .icon-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;min-height:38px;min-width:39px}
-.mobile{display:none}main{padding:28px 30px 55px;max-width:1510px;margin:auto}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(2rem,4vw,3.15rem);letter-spacing:-.035em;font-family:"STIX Two Text",Georgia,serif;line-height:1.12;margin-bottom:9px}h2{font-size:21px;letter-spacing:-.026em;margin-bottom:6px}h3{font-size:16px;margin-bottom:5px}p{margin-bottom:12px}small,.small{font-size:13px}
+.mobile{display:none}main{padding:28px 30px 55px;max-width:1510px;margin:auto}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(1.625rem,2.6vw,1.75rem);font-weight:600;line-height:1.25;margin-bottom:12px}h2{font-size:clamp(1.25rem,2vw,1.375rem);font-weight:600;margin-bottom:8px}h3{font-size:clamp(1.0625rem,1.7vw,1.125rem);font-weight:600;margin-bottom:6px}p{margin-bottom:14px}small,.small{font-size:13px}
 .muted{color:var(--muted)}
 .eyebrow{color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;margin-bottom:8px}
 .page-head{margin-bottom:22px}
@@ -146,7 +147,7 @@ summary{overflow-wrap:anywhere}
 
 /* Textbook pages use a reading measure for prose and the full column for figures. */
 .notes-reader .note-topic { padding: clamp(1rem, 3vw, 2.3rem); line-height: 1.68; }
-.notes-reader .note-topic h2 { font: 600 clamp(1.45rem, 2.2vw, 2rem)/1.2 "STIX Two Text", Georgia, serif; }
+.notes-reader .note-topic h2 { font: 600 clamp(1.625rem, 2.2vw, 1.75rem)/1.3 var(--ui-font); }
 .note-topic > p, .note-block > p { max-width: 72ch; }
 .note-topic h2 + p { margin-top: .8rem; }
 .notes-reader figure { padding-block: 1rem; border-block: 1px solid var(--line); }
@@ -186,8 +187,8 @@ summary{overflow-wrap:anywhere}
 
 /* Three-section courses retain the existing legacy chapter presentation. */
 .course-section { scroll-margin-top: 1rem; margin-bottom: 2rem; }
-.course-section > h2 { font: 600 clamp(1.6rem, 2.6vw, 2.1rem)/1.25 "STIX Two Text", Georgia, serif; margin-block: 1.4rem 1rem; }
-.course-section .note-topic > h3 { font: 600 clamp(1.3rem, 2vw, 1.6rem)/1.3 "STIX Two Text", Georgia, serif; margin-bottom: .9rem; }
+.course-section > h2 { font: 600 clamp(1.625rem, 2.6vw, 1.75rem)/1.3 var(--ui-font); margin-block: 1.4rem 1rem; }
+.course-section .note-topic > h3 { font: 600 clamp(1.25rem, 2vw, 1.375rem)/1.35 var(--ui-font); margin-bottom: .9rem; }
 .course-section .note-block > h4 { font-size: 1.05rem; line-height: 1.4; margin: 0 0 .6rem; }
 .note-solution { margin-block: .8rem; padding-top: .6rem; border-top: 1px solid var(--line); }
 .note-solution > summary { color: var(--accent); cursor: pointer; font-weight: 650; margin-bottom: .7rem; }
@@ -196,21 +197,21 @@ summary{overflow-wrap:anywhere}
 }
 
 /* Academic chapter reader: neutral pages, clear hierarchy and compact exercises. */
-.notes-reader{--bg:#faf9f6;--card:#fff;--ink:#20201e;--muted:#62625e;--line:#deded8;--accent:#365a56;--soft:#f6f6f3;--bar:#71827d;color:var(--ink);font-family:"STIX Two Text",Georgia,serif;font-size:1.04rem;line-height:1.65}
+.notes-reader{--bg:#faf9f6;--card:#fff;--ink:#20201e;--muted:#62625e;--line:#deded8;--accent:#365a56;--soft:#f6f6f3;--bar:#71827d;color:var(--ink);font-family:var(--ui-font);font-size:1rem;line-height:1.7}
 :root[data-theme=dark] .notes-reader{--bg:#1b1c1b;--card:#222422;--ink:#eeefec;--muted:#afb3ad;--line:#444944;--accent:#b6d4c8;--soft:#292c29;--bar:#94aaa0}
-.notes-reader .note-topic{border:0;border-radius:0;border-top:1px solid var(--line);background:var(--card);padding:1.5rem clamp(1rem,3vw,2rem);margin:0;line-height:1.68}
+.notes-reader .note-topic{border:0;border-radius:0;border-top:1px solid var(--line);background:var(--card);padding:1.5rem clamp(1rem,3vw,2rem);margin:0;line-height:1.7}
 .notes-reader .course-section>.note-topic:first-of-type{border-top:0}
 .notes-reader .course-section{max-width:56rem;margin-bottom:2.5rem}
 .notes-reader .course-section>h2{padding-bottom:.65rem;border-bottom:1px solid var(--line);letter-spacing:-.015em}
-.notes-reader .note-topic>h3{margin:0 0 1.15rem;font-size:1.48rem;line-height:1.25}
+.notes-reader .note-topic>h3{margin:0 0 1.15rem;font-size:clamp(1.25rem,2vw,1.375rem);font-weight:600;line-height:1.35}
 .notes-reader p{margin:0 0 .9rem}
 .notes-reader .note-block{background:none;border:0;border-radius:0;margin:1.3rem 0;padding:0;min-width:0}
-.notes-reader .note-block>h4{font-family:"STIX Two Text",Georgia,serif;font-size:1.08rem;line-height:1.35;margin:0 0 .45rem}
+.notes-reader .note-block>h4{font-family:var(--ui-font);font-size:clamp(1.0625rem,1.7vw,1.125rem);font-weight:600;line-height:1.4;margin:0 0 .45rem}
 .notes-reader .note-example{border-left:2px solid var(--line);padding-left:1rem;margin-block:1.5rem}
 .notes-reader .note-exercise{border-top:1px solid var(--line);padding:1.1rem 0 .25rem;margin:0}
 .notes-reader .note-exercise>h4{font-size:1.06rem;margin-bottom:.55rem}
 .notes-reader .note-exercise .note-solution{margin:.75rem 0 0;padding:.1rem 0;border:0}
-.notes-reader .note-solution>summary{font-family:"Source Sans 3",system-ui,sans-serif;font-size:.88rem;font-weight:600;color:var(--accent);width:max-content;max-width:100%;padding:.25rem 0;list-style:none}
+.notes-reader .note-solution>summary{font-family:var(--ui-font);font-size:.88rem;font-weight:600;color:var(--accent);width:max-content;max-width:100%;padding:.25rem 0;list-style:none}
 .notes-reader .note-solution>summary::-webkit-details-marker{display:none}
 .notes-reader .note-solution>summary::after{content:'  +';font-weight:400}
 .notes-reader .note-solution[open]>summary::after{content:'  −'}
@@ -218,6 +219,9 @@ summary{overflow-wrap:anywhere}
 .notes-reader .solution-label{font-weight:700;font-size:.93rem;margin-bottom:.4rem}
 .notes-reader .note-block ol{padding-left:1.35rem;margin:.4rem 0 .8rem}
 .notes-reader .note-block li{padding-left:.18rem;margin-bottom:.45rem}
+.notes-reader .note-points{padding-left:1.35rem;margin:.4rem 0 1rem}
+.notes-reader .note-points li{padding-left:.12rem;margin-bottom:.4rem}
+.notes-reader .note-points li::marker{color:var(--muted)}
 .notes-reader [data-note-math]:not([data-display]){display:inline;overflow:visible;vertical-align:baseline;white-space:normal;font-size:1em}
 .notes-reader [data-note-math]:not([data-display]) .katex{font-size:1em;line-height:1}
 .notes-reader [data-display]{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;min-height:0;margin:1.05rem 0;padding:.2rem .1rem;text-align:left}
@@ -226,7 +230,7 @@ summary{overflow-wrap:anywhere}
 .notes-reader th{background:var(--soft)}
 .notes-reader td,.notes-reader th{padding:.55rem .7rem;line-height:1.45}
 .notes-reader figure{background:none}
-.notes-reader .notes-toc{font-family:"Source Sans 3",system-ui,sans-serif;font-size:.9rem;border-color:var(--line);background:var(--card)}
+.notes-reader .notes-toc{font-family:var(--ui-font);font-size:.9rem;border-color:var(--line);background:var(--card)}
 .notes-reader .note-evidence{border-color:var(--line)}
 @media(max-width:760px){.notes-reader{font-size:1rem}.notes-reader .note-topic{padding:1.15rem .8rem}.notes-reader .note-example{padding-left:.7rem}}
 @media print{.notes-reader{--card:#fff;--ink:#000;--muted:#333;--line:#bbb;--accent:#000;color:#000}.notes-reader .note-topic{padding:0;border:0;break-inside:auto}.notes-reader .note-exercise{break-inside:avoid}.notes-reader .note-solution:not([open]){display:none}.notes-reader .note-solution[open]>summary{display:none}.notes-reader .solution-body{border:0;padding:0}.notes-reader [data-display]{overflow:visible}}
@@ -234,15 +238,15 @@ summary{overflow-wrap:anywhere}
 /* Formula Handbook: compact textbook reference using the course reader palette. */
 main:has(>.handbook-reader){background:#faf9f6;max-width:none;min-height:calc(100vh - 64px)}
 :root[data-theme=dark] main:has(>.handbook-reader){background:#1b1c1b}
-.handbook-reader{--ink:#20201e;--muted:#62625e;--line:#deded8;--soft:#f6f6f3;--accent:#365a56;color:var(--ink);font-family:"STIX Two Text",Georgia,serif;font-size:1.03rem;line-height:1.55;max-width:68rem;margin-inline:auto}
+.handbook-reader{--ink:#20201e;--muted:#62625e;--line:#deded8;--soft:#f6f6f3;--accent:#365a56;color:var(--ink);font-family:var(--ui-font);font-size:1rem;line-height:1.7;max-width:68rem;margin-inline:auto}
 :root[data-theme=dark] .handbook-reader{--ink:#eeefec;--muted:#afb3ad;--line:#444944;--soft:#292c29;--accent:#b6d4c8}
 .handbook-reader .page-head{max-width:56rem}
-.handbook-reader .page-head h1,.handbook-reader h2,.handbook-reader h3,.handbook-reader h4{font-family:"STIX Two Text",Georgia,serif;color:var(--ink)}
+.handbook-reader .page-head h1,.handbook-reader h2,.handbook-reader h3,.handbook-reader h4{font-family:var(--ui-font);color:var(--ink)}
 .handbook-reader a{color:var(--accent)}
-.handbook-nav{display:flex;flex-wrap:wrap;gap:.2rem .8rem;padding:.75rem 0 1rem;border-block:1px solid var(--line);font-family:"Source Sans 3",system-ui,sans-serif;font-size:.89rem;line-height:1.4}
+.handbook-nav{display:flex;flex-wrap:wrap;gap:.2rem .8rem;padding:.75rem 0 1rem;border-block:1px solid var(--line);font-family:var(--ui-font);font-size:.89rem;line-height:1.4}
 .handbook-nav a{padding:.2rem 0;text-decoration:none}
 .handbook-nav a:hover,.handbook-nav a[aria-current]{text-decoration:underline;text-underline-offset:.2em}
-.handbook-controls{display:flex;flex-wrap:wrap;align-items:end;gap:.8rem 1rem;margin:1.2rem 0 1.6rem;font-family:"Source Sans 3",system-ui,sans-serif;font-size:.9rem}
+.handbook-controls{display:flex;flex-wrap:wrap;align-items:end;gap:.8rem 1rem;margin:1.2rem 0 1.6rem;font-family:var(--ui-font);font-size:.9rem}
 .handbook-controls label{display:flex;flex-direction:column;gap:.3rem;flex:1 1 16rem;min-width:0}
 .handbook-controls input,.handbook-controls select{width:100%;max-width:100%;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:.5rem .65rem;font:inherit}
 .handbook-chapter{max-width:62rem;margin:0 0 2.8rem}
@@ -262,7 +266,7 @@ main:has(>.handbook-reader){background:#faf9f6;max-width:none;min-height:calc(10
 .handbook-reader [data-tex]:not([data-display]) .katex{font-size:1em}
 .handbook-comparison{margin:1.7rem 0 2rem}
 .handbook-comparison .table-wrap{border-radius:0;border-color:var(--line);max-width:100%;overflow-x:auto}
-.handbook-comparison table{font-family:"STIX Two Text",Georgia,serif;font-size:.9rem;line-height:1.45;min-width:45rem}
+.handbook-comparison table{font-family:var(--ui-font);font-size:.9rem;line-height:1.45;min-width:45rem}
 .handbook-comparison th,.handbook-comparison td{padding:.52rem .65rem;border-color:var(--line);white-space:normal}
 .handbook-comparison th{background:var(--soft)}
 .handbook-comparison td .katex{font-size:1em}
