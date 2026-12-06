@@ -272,3 +272,41 @@ main:has(>.handbook-reader){background:#faf9f6;max-width:none;min-height:calc(10
 .handbook-comparison td .katex{font-size:1em}
 @media(max-width:760px){.handbook-reader{font-size:1rem}.handbook-nav{gap:.1rem .6rem}.handbook-controls{display:block}.handbook-controls label{margin-bottom:.65rem}.handbook-entry{padding:.75rem 0}.handbook-comparison table{min-width:42rem}}
 @media print{main:has(>.handbook-reader){background:#fff}.handbook-reader{--ink:#000;--muted:#333;--line:#aaa;--accent:#000;max-width:none;color:#000}.handbook-nav,.handbook-controls{display:none}.handbook-chapter{max-width:none;break-before:page}.handbook-chapter:first-child{break-before:auto}.handbook-topic,.handbook-comparison{max-width:none}.handbook-entry{break-inside:avoid}.handbook-equation{overflow:visible}.handbook-comparison .table-wrap{overflow:visible;border:0}.handbook-comparison table{min-width:0;font-size:.83rem}.handbook-comparison th{background:#eee}}
+
+/* Continuous academic chapter document. */
+main:has(>.notes-reader){max-width:none;background:#f3f3f0}
+:root[data-theme=dark] main:has(>.notes-reader){background:#171918}
+.notes-reader{background:transparent;line-height:1.75}
+.notes-reader .notes-layout{display:grid;grid-template-columns:210px minmax(0,880px);justify-content:center;gap:24px;max-width:1130px;margin:0 auto;align-items:start}
+.notes-reader.contents-collapsed .notes-layout{grid-template-columns:minmax(0,900px);max-width:900px}
+.notes-reader.contents-collapsed .notes-toc{display:none}
+.notes-reader .notes-document{min-width:0;background:#fff;padding:44px clamp(24px,4vw,56px);color:#202322}
+:root[data-theme=dark] .notes-reader .notes-document{background:#222422;color:#eeefec}
+.notes-reader .notes-document-head{margin-bottom:2rem}
+.notes-reader .page-head h1{font-size:30px;font-weight:600;line-height:1.25}
+.notes-reader .notes-toc{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:12px 8px 12px 0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.notes-reader .notes-toc h2{font-size:16px;margin-bottom:.7rem}
+.notes-reader .notes-contents-toggle{float:right;border:0;background:none;color:var(--accent);font:inherit;font-size:.85rem;cursor:pointer;padding:.15rem .35rem}
+.notes-reader .course-section{max-width:none;margin:0 0 2.4rem;counter-reset:topic example}
+.notes-reader .course-section>h2{font-size:23px;font-weight:600;border:0;padding:0;margin:2rem 0 1.2rem}
+.notes-reader .course-section>h2::before{content:counter(section) ". ";color:var(--muted)}
+.notes-reader .notes-document{counter-reset:section}
+.notes-reader .course-section{counter-increment:section}
+.notes-reader .note-topic{counter-increment:topic;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0 0 2rem}
+.notes-reader .course-section>.note-topic:first-of-type{border:0}
+.notes-reader .note-topic>h3{font-size:20px;font-weight:600;margin:0 0 .9rem}
+.notes-reader .note-topic>h3::before{content:counter(section) "." counter(topic) " ";color:var(--muted)}
+.notes-reader .note-block>h4{font-size:18px;font-weight:600}
+.notes-reader .note-example{counter-increment:example;border:0;padding:0;margin:1.5rem 0;break-inside:avoid-page}
+.notes-reader .note-example>h4::before{content:"Example " counter(example) " · ";font-weight:600}
+.notes-reader .note-exercise{border-top:1px solid var(--line);break-inside:avoid-page}
+.notes-reader .note-points li{margin-bottom:.55rem}
+.notes-reader .table-wrap{border:0;border-radius:0;overflow-x:auto}
+.notes-reader table{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.notes-reader th{background:transparent;font-weight:600}
+.notes-reader td,.notes-reader th{border-bottom:1px solid var(--line)}
+.notes-reader [data-display]{padding:.25rem 0;margin:1.1rem 0;scrollbar-width:thin}
+@media(max-width:1000px){.notes-reader .notes-layout{grid-template-columns:180px minmax(0,880px);gap:16px}.notes-reader .notes-document{padding:32px 24px}}
+@media(max-width:760px){main:has(>.notes-reader){padding:0}.notes-reader .notes-layout,.notes-reader.contents-collapsed .notes-layout{display:block}.notes-reader .notes-toc{position:static;max-height:220px;overflow:auto;margin:0;padding:14px 18px}.notes-reader .notes-document{padding:24px 18px}.notes-reader .page-head h1{font-size:27px}.notes-reader .course-section>h2{font-size:22px}}
+@page{size:A4;margin:18mm 16mm}
+@media print{html,body,main:has(>.notes-reader){background:#fff!important;color:#000!important}.sidebar,.topbar,.site-footer,.notes-reader .notes-toc,.notes-reader .notes-contents-toggle,.notes-reader .notes-search,iframe[src*="buymeacoffee"],iframe[title="Buy Me a Coffee"],#bmc-wbtn,.bmc-btn-container{display:none!important}.shell{margin:0}.notes-reader .notes-layout,.notes-reader.contents-collapsed .notes-layout{display:block;max-width:none}.notes-reader .notes-document{padding:0;background:#fff!important;color:#000!important}.notes-reader .note-topic,.notes-reader .note-example,.notes-reader .note-exercise{break-inside:auto}.notes-reader h1,.notes-reader h2,.notes-reader h3,.notes-reader h4{break-after:avoid-page}.notes-reader .note-example,.notes-reader .note-exercise,.notes-reader .table-wrap,.notes-reader [data-display]{break-inside:avoid-page}.notes-reader [data-display]{overflow:visible}.notes-reader .pagination{display:none}}

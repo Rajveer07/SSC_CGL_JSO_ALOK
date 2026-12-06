@@ -6,6 +6,18 @@ const blockLabels = {
 };
 
 export function createNotes({main, data, esc, href, head, panel, table, refs, typeset, math}) {
+  window.addEventListener('beforeprint', () => {
+    for (const detail of main.querySelectorAll('.notes-reader .note-solution:not([open])')) {
+      detail.dataset.printOpened = '';
+      detail.open = true;
+    }
+  });
+  window.addEventListener('afterprint', () => {
+    for (const detail of main.querySelectorAll('.notes-reader .note-solution[data-print-opened]')) {
+      detail.open = false;
+      delete detail.dataset.printOpened;
+    }
+  });
   const manifest = data.notes;
   const cache = new Map();
   let active;
@@ -111,18 +123,24 @@ export function createNotes({main, data, esc, href, head, panel, table, refs, ty
     const article = course ? content.sections.map(section => '<section class="course-section" id="note-' + esc(section.id) + '" tabindex="-1">' +
       '<h2>' + esc(section.title) + '</h2>' + section.topic_ids.map(id => topicHTML(content.topics.find(t => t.id === id))).join('') + '</section>').join('') :
       content.topics.map(topicHTML).join('');
-    main.innerHTML = '<div class="notes-reader"><p><a href="#notes">All chapters</a></p>' +
-      head(chapter.title, 'Lesson, reviewed PYQ linkage and practice with worked solutions.') + partStatus +
-      '<p class="small muted">' + esc(content.attribution) + '</p>' +
-      '<div class="notes-layout"><aside class="notes-toc panel"><nav aria-label="Chapter contents"><h2>Contents</h2>' +
+    main.innerHTML = '<div class="notes-reader"><div class="notes-layout"><aside class="notes-toc"><nav aria-label="Chapter contents"><h2>Contents</h2>' +
       '<label class="notes-search">Find a topic<input type="search" placeholder="Topic name"></label>' +
       '<p class="small muted" data-no-topics hidden>No matching topics.</p><ol data-topics>' + (course ?
         content.sections.map(section => '<li><a href="' + topicURL(section.id) + '">' + esc(section.title) + '</a><ol>' + topicLinks(content.topics.filter(t => section.topic_ids.includes(t.id))) + '</ol></li>').join('') : topicLinks(content.topics)) + '</ol></nav>' +
-      '</aside><article>' +
+      '</aside><article class="notes-document"><div class="notes-document-head"><button class="notes-contents-toggle" type="button" aria-expanded="true" aria-controls="chapter-contents">Hide contents</button><p><a href="#notes">All chapters</a></p>' +
+      head(chapter.title, 'Lesson, reviewed PYQ linkage and practice with worked solutions.') + partStatus +
+      '<p class="small muted">' + esc(content.attribution) + '</p></div>' +
       article +
       '<nav class="pagination" aria-label="Adjacent chapters">' + chapterLink(published[position-1], "Previous") +
       chapterLink(published[position+1], "Next") + '</nav></article></div></div>';
     const root = main.firstElementChild;
+    root.querySelector('.notes-toc').id = 'chapter-contents';
+    const toggle = root.querySelector('.notes-contents-toggle');
+    toggle.onclick = () => {
+      const collapsed = root.classList.toggle('contents-collapsed');
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      toggle.textContent = collapsed ? 'Show contents' : 'Hide contents';
+    };
     root.querySelector("input").addEventListener("input", event => {
       const query = event.target.value.trim().toLowerCase();
       const items = [...root.querySelectorAll("[data-topics] li")];
