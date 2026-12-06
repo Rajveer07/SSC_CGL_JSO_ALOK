@@ -455,7 +455,7 @@ function toggleMenu(open) {
   menu.setAttribute("aria-expanded",String(open));
   shell.inert=open;
 }
-matchMedia("(max-width:760px)").addEventListener("change",event=>{if(!event.matches)toggleMenu(false);});
+matchMedia("(max-width:900px)").addEventListener("change",event=>{if(!event.matches)toggleMenu(false);});
 menu.onclick=()=>{
   toggleMenu(true);
   document.querySelector("#menu-close").focus();
